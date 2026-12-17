@@ -1,6 +1,7 @@
 package app.voidtv.launcher.core
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,5 +62,19 @@ class PreferenceRepositoryTest {
         val r = PreferenceRepository(InMemoryStore())
         r.setHidden(emptySet())
         assertEquals(emptySet<String>(), r.hidden())
+    }
+
+    @Test fun upgradeAddsOnlyNewDefaultsAndKeepsUserChoices() {
+        val store = InMemoryStore()
+        // A v0.3.0 user who restored BrowseHere and hid Netflix.
+        store.put(PreferenceRepository.K_HIDDEN, "com.netflix.ninja|com.tcl.guard")
+        val repo = PreferenceRepository(store)
+        val h = repo.hidden()
+        assertTrue("com.netflix.ninja" in h)
+        assertTrue("com.google.android.play.games" in h)
+        assertFalse("com.tcl.browser" in h)
+        // Migration runs once: a later restore sticks.
+        repo.setHidden(h - "com.google.android.play.games")
+        assertFalse("com.google.android.play.games" in PreferenceRepository(store).hidden())
     }
 }

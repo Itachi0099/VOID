@@ -45,9 +45,20 @@ class PreferenceRepository(private val store: KeyValueStore) {
 
     fun setFavourites(list: List<String>) = write(K_FAVOURITES, encodeList(list))
 
-    fun hidden(): Set<String> = store.get(K_HIDDEN)?.let(::decodeList)?.toSet() ?: Favorites.DEFAULT_HIDDEN
+    fun hidden(): Set<String> {
+        val stored = store.get(K_HIDDEN)?.let(::decodeList)?.toSet() ?: return Favorites.DEFAULT_HIDDEN
+        val version = store.get(K_HIDDEN_DEFAULTS)?.toIntOrNull() ?: 1
+        if (version >= Favorites.HIDDEN_DEFAULTS_VERSION) return stored
+        // One-time migration: keep the user's list, add only the newly default-hidden packages.
+        val merged = stored + Favorites.HIDDEN_ADDED_V2
+        setHidden(merged)
+        return merged
+    }
 
-    fun setHidden(set: Set<String>) = write(K_HIDDEN, encodeList(set.sorted()))
+    fun setHidden(set: Set<String>) {
+        write(K_HIDDEN, encodeList(set.sorted()))
+        write(K_HIDDEN_DEFAULTS, Favorites.HIDDEN_DEFAULTS_VERSION.toString())
+    }
 
     fun settings(): VoidSettings {
         val d = VoidSettings()
@@ -85,6 +96,7 @@ class PreferenceRepository(private val store: KeyValueStore) {
     companion object {
         const val K_FAVOURITES = "favourites.v1"
         const val K_HIDDEN = "hidden.v1"
+        const val K_HIDDEN_DEFAULTS = "hidden.defaults"
         const val K_ARTWORK = "artwork.v1"
         const val K_CLOCK_FORMAT = "clock_format.v1"
         const val K_SHOW_CLOCK = "show_clock.v1"

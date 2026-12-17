@@ -25,6 +25,20 @@ object Favorites {
         "com.tcl.suspension",                // Quick panel
         "com.tcl.browser",                   // BrowseHere
         "com.tcl.waterfall.overseas",        // TCL Channel
+        "com.mediatek.wwtv.tvcenter",        // Live TV (inputs stay on the home Inputs button)
+        "com.mediatek.wwtv.mediaplayer",     // Media Player (USB)
+        "com.google.android.play.games",     // Play Games
+        "com.google.android.videos",         // Play Movies
+        "com.google.android.youtube.tvmusic",// YouTube Music
+        "com.android.tv.settings",           // Android settings (still on the home gear → Android settings)
+    )
+
+    /** Bump when DEFAULT_HIDDEN grows; existing users get only the newly added packages, once. */
+    const val HIDDEN_DEFAULTS_VERSION = 2
+
+    /** Packages added to DEFAULT_HIDDEN in version 2 (v0.4.0). */
+    val HIDDEN_ADDED_V2: Set<String> = DEFAULT_HIDDEN - setOf(
+        "com.tcl.guard", "com.tcl.suspension", "com.tcl.browser", "com.tcl.waterfall.overseas",
     )
 
     /** What the dock shows: stored order (or defaults on first run), installed and not hidden. */
