@@ -137,3 +137,20 @@ Behaviour across standby/wake. Memory pressure with streaming apps (onTrimMemory
 1. Approve installing v0.2.0 on the TV as an ordinary app (yes/no), and choose signing (a) debug key or (b) dedicated key.
 2. When to start the HOME-candidate investigation (Phase 5C).
 3. Open from HANDOFF #1: HDMI-CEC check; visible names of TCL waterfall/guard/suspension (now low priority, since debloating is deferred).
+
+## 14. Addendum — owner-approved TV install (2026-12-17 15:32–15:41)
+
+- Signing: the owner chose a **dedicated release key**. The owner created it in their own terminal
+  (`scripts/make-release-key.sh`: PKCS12, RSA 4096, CN=VOID, `~/.android/void/`) and signed with `scripts/sign-release.sh`.
+  The password was never seen or stored by Claude. Gradle no longer reads any signing properties. Cert SHA-256 is in RECOVERY.md.
+- Installed `void-0.2.0-release.apk` (181,893 B). Before and after: HOME holder = launcherx, 0 disabled packages, /data free 1.1 GiB.
+- **Incident:** the install defaulted to all users, so VOID is also installed for secondary user 10 (not running). The fix,
+  `pm uninstall --user 10 app.voidtv.launcher`, awaits owner approval. Future installs use `--user 0`.
+- Functional (verified on TV with `adb input` key events): see docs/testing-plan.md. Inputs opens tvcenter.
+- Measured on TV: PSS 51.1 MiB (target < 50, missed by about 1 MiB; 8.1 MiB private dirty, 22.9 MiB private-clean `.so`,
+  assumed GPU driver). VOID's idle CPU about 0.07%. Frames p50/p90 **11/12 ms** vs launcherx 21/28. Hot return 132 ms.
+  Cold start 1.3–1.5 s.
+- Proposed v0.2.1 (not started): (1) reject gradient-like masks → text/icon fallback; (2) app discovery off the main thread
+  (226–609 ms today); (3) close the drawer when VOID is left via Home; (4) investigate the `.so` memory (e.g. whether
+  software rendering is viable — would need frame re-measurement).
+

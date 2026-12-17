@@ -38,7 +38,8 @@ No Android Studio. **Always `. scripts/env.sh` first** (sets JAVA_HOME/ANDROID_H
 - Verify: `cd launcher && ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease`;
   emulator tests: start AVD `void_tv_720p`, then `ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest`.
 - Gradle network can time out in the sandbox. Run gradlew outside the sandbox if dependency resolution hangs.
-- When the emulator and the TV are both connected, always pass `-s` / `ANDROID_SERIAL`. **Never install on the TV
-  without explicit owner approval** (HANDOFF #2 has the proposed commands).
+- When the emulator and the TV are both connected, always pass `-s` / `ANDROID_SERIAL`. Installs/updates on the TV need owner
+  approval each time and **must use `adb install --user 0`** (the default installs for user 10 too).
+- Release signing: `scripts/sign-release.sh` (owner types the key password; never store it). Key: `~/.android/void/`.
 - Design tokens are in three places, which must stay in sync: `res/values/colors.xml`, `ui/design/Tokens.kt`, `DESIGN_SYSTEM.md`.
 - Keep: zero permissions, no HOME filter (until approved), no network, no polling, RecyclerView as the only dependency.

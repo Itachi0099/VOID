@@ -5,7 +5,10 @@ Every change made to the TV is listed here **before** it is executed, with its e
 ## Current state
 
 Only debugging settings have been changed (by the owner, Phase 0). No packages or system settings modified.
-**VOID has not been installed on the TV.** (It has been installed only on a local emulator.)
+**VOID 0.2.0 is installed as an ordinary app** (2026-12-17 15:32). HOME role unchanged (launcherx), 0 disabled packages,
+/data free unchanged (1.1 GiB). **Incident:** `adb install` installed VOID for user 0 *and* secondary user 10 (the default
+is all users). User 10 is not running. Removing it from user 10 (`adb shell pm uninstall --user 10 app.voidtv.launcher`)
+is awaiting owner approval. Future installs must use `adb install --user 0`.
 
 ## Phase 0 changes (user-made, via TV settings)
 
@@ -20,12 +23,16 @@ Only debugging settings have been changed (by the owner, Phase 0). No packages o
 - **After every reboot, Wireless debugging is off.** Re-enable: Settings → System → Developer options → Wireless
   debugging → on. Pairing is kept. Then read IP:port on that screen and run `scripts/connect.sh connect <ip:port>`.
 
-## VOID app (proposed — not executed; needs owner approval)
+## VOID app (owner approved install as an ordinary app, 2026-12-17; signed with the owner's dedicated release key)
 
 | Change | Command | Rollback |
 |---|---|---|
-| Install VOID as an ordinary app (no HOME filter, zero permissions) | `adb install -r <void.apk>` | `adb uninstall app.voidtv.launcher`, or on the TV: Settings → Apps → VOID → Uninstall |
+| Install VOID 0.2.0 as an ordinary app (no HOME filter, zero permissions) | `adb -s <tv> install --user 0 launcher/app/build/outputs/apk/release/void-<ver>-release.apk` | `adb uninstall app.voidtv.launcher` (all users), or on the TV: Settings → Apps → VOID → Uninstall |
 | VOID preferences (favourites, hidden, display) | none (stored inside VOID) | VOID settings → Reset, or uninstalling removes them |
+
+Signing key: `~/.android/void/void-release.jks`, certificate CN=VOID, SHA-256
+`482c4d667f34c70ebbdda15dff25a493e9858117ae1b9fbce8ae6b4dd9c810ef` (outside the repo; password held only by the owner). Losing it means
+future VOID updates need an uninstall first (preferences lost); the TV itself is unaffected.
 
 VOID can't change other apps or system settings, so uninstalling it returns the TV to exactly its previous state.
 The stock launcher stays HOME throughout. Pressing Home always returns to it.

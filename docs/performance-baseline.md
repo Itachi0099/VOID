@@ -130,6 +130,31 @@ Release build (R8) signed with the local debug key for the emulator.
 | Frames during 20 D-pad moves | — | 200 frames, p50 17 / p90 18 / p99 20 ms | `gfxinfo` (software GPU: not comparable) |
 | App discovery (debug build) | 8 ms for 4 apps | — | VOID log |
 
+### VOID v0.2.0 on the TV — measured 2026-12-17 15:33–15:41 (release build, owner's key, ordinary app)
+
+| Metric | launcherx baseline (run 2) | VOID target | **VOID on TV (measured)** | Method |
+|---|---|---|---|---|
+| Foreground PSS | 79 MiB | < 50 MiB (stretch 30–40) | **51.1 MiB** median n=6 (52.4 MiB single breakdown) ✗ by about 1–2 MiB | `benchmark.sh home-idle 6 10`, `dumpsys meminfo` |
+| — of which private dirty | — | — | 8.1 MiB | `dumpsys meminfo` |
+| — of which code (`.so` clean, private) | — | — | 27.5 MiB code, 22.9 MiB private-clean `.so` | `dumpsys meminfo` |
+| System CPU busy, app idle in foreground | 8.85% | — | **6.75%** (median n=6) | `home-idle` (whole TV) |
+| VOID's own CPU while idle | — | < 5% | **4 ticks / 60 s ≈ 0.07% of one core** ✓ | `/proc/<pid>/stat` |
+| Frame p50 / p90 / p95 / p99 during D-pad | 21 / 28 / — / 34 ms | ≤ 16.67 / < 22 ms | **11 / 12 / 13 / 46 ms** ✓ | `benchmark.sh jank 3` (n=3, ~355 frames each) |
+| Janky frames | 0.91% | — | **0.85%** | same |
+| Cold start (`am start -W`, after force-stop) | — | — | 2686 (first ever) / 1487 / 1313 ms | n=3 |
+| Hot return to VOID (after Home) | return-home 1136 ms | < 500 ms (as HOME) | **111 / 131 / 132 / 134 / 146 ms** ✓ | n=5, `am start -W` |
+| App discovery, 20 apps (main thread) | — | — | 609 / 278 / 226 ms | VOID log |
+| APK | — | < 10 MB | 181,893 B signed ✓ | `ls` |
+
+Notes:
+- The jank pattern differs from launcherx: row 1 is the dock, DOWN opens VOID's drawer and rows 2–3 are drawer rows. Every
+  run starts from a fresh launch. The p99 (46 ms) is most likely the drawer's first artwork load (estimated, not profiled).
+- The 22.9 MiB of private-clean `.so` pages are file-backed and reclaimable. **Assumption (not verified, no root to
+  read smaps):** they are mostly the Mali GPU driver, loaded by any hardware-rendered app, and attributed to VOID because
+  it was the only GPU client in the foreground.
+- As an ordinary app VOID adds to memory use: launcherx stays resident (73.8 MiB PSS, measured during the VOID run).
+  A system-wide saving needs VOID as HOME (separate approval).
+
 ### Planned comparison on the TV (after install approval)
 
 | Metric | launcherx baseline (measured, run 2) | VOID target (brief) | VOID on TV |

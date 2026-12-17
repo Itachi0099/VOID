@@ -3,7 +3,7 @@
 Legend: `[x]` done and verified · `[~]` in progress · `[ ]` not started
 
 Last verified device state: **unmodified** apart from owner-enabled Developer Options + Wireless debugging.
-VOID has **not** been installed on the TV.
+VOID 0.2.0 is installed as an ordinary app (not HOME).
 
 ## Phase 0 — Environment and connection
 
@@ -78,8 +78,16 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
 - [x] v0.2.0 (`22a749e`): context menu, reorder, favourites/hidden management, VOID settings, motion polish.
 - [x] Verified: 33 unit tests, 9 emulator instrumented tests, lint clean, manifest/permission/dependency audit,
       release APK 168 KB, emulator PSS about 26 MiB, emulator idle CPU about 0%.
-- [ ] **Install on the TV — awaiting owner approval** (HANDOFF #2 §8).
-- [ ] TV measurements: PSS, CPU, frames, launch/return latency vs the launcherx baseline.
+- [x] Dedicated release key created by the owner (`scripts/make-release-key.sh`, password owner-only); signed with
+      `scripts/sign-release.sh` (2026-12-17).
+- [x] Installed on the TV as an ordinary app (owner-approved, 2026-12-17). HOME role unchanged.
+- [ ] **Remove the accidental user-10 install** — awaiting owner approval (see RECOVERY.md).
+- [x] TV functional check: dock, top controls, drawer (20 apps), launch Netflix, Home → stock launcher, focus restored,
+      Inputs → tvcenter, BACK → stock launcher, 0 crashes.
+- [x] TV measurements (docs/performance-baseline.md): PSS 51.1 MiB (target < 50 ✗), own idle CPU about 0.07%, frames p50/p90
+      11/12 ms, hot return 132 ms, cold start 1.3–1.5 s.
+- [ ] v0.2.1 candidates found on the TV: artwork masks of photographic banners (4/20), discovery on the main thread
+      (226–609 ms), drawer stays open after leaving via Home, memory just over target.
 - [ ] Owner visual check at viewing distance; real app artwork in monochrome.
 
 ## Phase-end

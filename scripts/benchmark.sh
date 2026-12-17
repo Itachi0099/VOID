@@ -59,6 +59,8 @@ jank() {
   local runs=${1:-3} out="reports/raw/bench-jank-$(ts).tsv"; mkdir -p reports/raw
   printf 'run\ttotal_frames\tjanky\tjanky_pct\tp50_ms\tp90_ms\tp95_ms\tp99_ms\n' > "$out"
   for ((r=1;r<=runs;r++)); do
+    # VOID keeps its drawer state between visits; start every run from a fresh launch so runs are identical.
+    [ -n "${VOID_TARGET_ACTIVITY:-}" ] && adb shell am force-stop "$LAUNCHER"
     home; sleep 6
     adb shell dumpsys gfxinfo "$LAUNCHER" reset >/dev/null
     for row in 1 2 3; do

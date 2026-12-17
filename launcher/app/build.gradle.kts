@@ -1,15 +1,10 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
-// Release signing material lives OUTSIDE the repository (see RECOVERY.md / CLAUDE.md).
-val signing = Properties().apply {
-    val f = File(System.getProperty("user.home"), ".android/void/keystore.properties")
-    if (f.isFile) f.inputStream().use { load(it) }
-}
+// Release APKs are signed outside Gradle by scripts/sign-release.sh with the owner's key in
+// ~/.android/void/ — no signing passwords in any file.
 
 android {
     namespace = "app.voidtv.launcher"
@@ -24,23 +19,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    signingConfigs {
-        if (signing.getProperty("storeFile") != null) {
-            create("release") {
-                storeFile = File(signing.getProperty("storeFile"))
-                storePassword = signing.getProperty("storePassword")
-                keyAlias = signing.getProperty("keyAlias")
-                keyPassword = signing.getProperty("keyPassword")
-            }
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release")
         }
     }
 

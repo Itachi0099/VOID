@@ -47,15 +47,19 @@ not exported, no services, receivers or providers, **no HOME category**, `allowB
 that exclude everything. Dependency tree: `recyclerview:1.3.2` and its AndroidX transitive libraries, plus the Kotlin stdlib.
 Nothing networked.
 
-## Still needs hardware (after owner approval to install)
+## TV results (v0.2.0, 2026-12-17)
+
+Done on the TV: functional pass (dock, top controls, drawer with 20 apps, launch, Home, focus restore, Inputs → tvcenter,
+BACK exit, 0 crashes), PSS, CPU, frames, cold start and hot return (docs/performance-baseline.md). Artwork (18 of 20 apps visible in the
+drawer screenshot; 2 not yet seen): 13 clean, JioHotstar fell back to text. BrowseHere, Hoichoi, Quick Panel and Sony LIV became grey gradient blocks (needs fixing).
+Screenshots are private in `reports/raw/void-tv-*` (they show the TV's installed apps).
+
+## Still needs hardware
 
 | Check | Why the emulator can't answer it |
 |---|---|
-| PSS / CPU / frame times on the TV (32-bit ARMv7, Mali-G31, 932 MiB, low_ram) | the emulator is arm64 with 2 GB and a software GPU |
-| Cold/warm start of VOID, launching apps from VOID, return-to-VOID latency | depends on TV CPU and storage |
-| Real TV app artwork (YouTube, Netflix, Prime, Spotify banners) in monochrome masks | those apps aren't on the emulator |
-| The Inputs button opening tvcenter | tvcenter exists only on the TV |
-| The physical remote: long-press OK timing, held-key repeat, MENU key availability | different input hardware |
+| Re-check artwork after the mask fix | photographic banners |
+| The physical remote by hand: long-press OK, held keys, MENU key (tests so far used `adb input`) | different input hardware |
 | Overscan/legibility at viewing distance on the 43" panel | visual check by the owner |
 | Behaviour after standby/wake and reboot (VOID is not HOME, so it should simply be absent until opened) | device power states |
 | TalkBack navigation | the AVD has no TalkBack set up |
