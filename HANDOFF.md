@@ -1,4 +1,4 @@
-# HANDOFF #1 — Phase 0 complete, Phase 1 complete, Phase 2 mostly complete
+# HANDOFF #1 — Phases 0–1 complete, Phase 2 mostly complete, Phase 3A evidence draft
 
 Date: 2026-12-17 · Author: Claude Code · Reviewer: GPT · Repo: local only (not published)
 
@@ -18,6 +18,14 @@ MediaTek **MT9221-Lite** (mt5867), 4× Cortex-A55 @ ≤1.5 GHz (ondemand), **32-
 zygote32, armv7l kernel 5.15). Mali-G31, GLES 3.2. **932 MiB** RAM visible, `ro.config.low_ram=true`,
 700 MiB zram (MediaTek `mzc_hybrid_async`). `/data` 4.0 GiB, 1.3 GiB free. Panel 1080p60 only;
 **Android UI renders at 1280×720**, density 213 (960×540 dp). Google TV, Android 14 / API 34, patch 2026-06-01.
+
+## 2b. Phase 3A summary (read-only)
+
+See `docs/package-analysis.md`. Most removable-looking vendor packages are **not running** → disabling them frees
+~0 RAM/CPU. `/data` storage is dominated by must-keep apps. `com.tcl.ttvs` (system UID) bundles TCL telemetry
+(BI, TrackData, Usagest, Identifier) **and** TCL OTA → RED. The stock launcher is the biggest consumer by far, so
+Phase 4 offers more than Phase 3. Settings-level levers (ambient mode, diagnostics, ad personalisation) are proposed
+before any package change.
 
 ## 3. Current device state
 

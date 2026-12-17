@@ -54,6 +54,16 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
 - [ ] Owner: playback/DRM spot-check (Netflix, YouTube), voice search, HDMI-CEC.
 - [ ] Long standby (≥10 min) wake test.
 
+## Phase 3A — read-only package evidence (no changes)
+
+- [x] Collect `dumpsys package` for all packages, diskstats, meminfo, running services, boot receivers, visible apps (2026-12-17).
+- [x] `scripts/pkg_evidence.py` → per-package evidence table (raw, git-ignored).
+- [x] `docs/package-analysis.md` — preliminary RED/YELLOW/GREEN/UNKNOWN draft for review.
+- [x] Identified OTA paths: Google (`gms` SystemUpdatePanoActivity) and TCL (`com.tcl.ttvs` versionUpdateApp) → both RED.
+- [ ] Owner: identify `tcl.waterfall.overseas`, `tcl.guard`, `tcl.suspension` by their visible names.
+- [ ] Owner: playback/DRM, voice search, HDMI-CEC spot-check after the reboot.
+- [ ] Decision: reverse engineering (read-only APK analysis) yes/no.
+
 ## Phase-end
 
 - [x] `HANDOFF.md` #1 for GPT review (2026-12-17).
