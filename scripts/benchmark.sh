@@ -10,7 +10,9 @@ cd "$(dirname "$0")/.."
 . scripts/lib.sh
 void_select_device || exit 1
 
-LAUNCHER=com.google.android.apps.tv.launcherx
+# Measured "home" app. Override to benchmark VOID while it is NOT the HOME app:
+#   VOID_TARGET_PKG=app.voidtv.launcher VOID_TARGET_ACTIVITY=app.voidtv.launcher/.ui.home.HomeActivity
+LAUNCHER=${VOID_TARGET_PKG:-com.google.android.apps.tv.launcherx}
 median() { sort -n | awk '{a[NR]=$1} END{ if(NR==0){print "n/a"} else if(NR%2){print a[(NR+1)/2]} else {print (a[NR/2]+a[NR/2+1])/2} }'; }
 
 idle() {
@@ -40,7 +42,10 @@ idle() {
 
 # ---------------- ACTIVE modes: send key events / start and force-stop apps (no persistent changes) -------------
 key()  { adb shell input keyevent "$@"; }
-home() { key KEYCODE_HOME; }
+home() {
+  if [ -n "${VOID_TARGET_ACTIVITY:-}" ]; then adb shell am start -n "$VOID_TARGET_ACTIVITY" >/dev/null
+  else key KEYCODE_HOME; fi
+}
 ts()   { date +%Y%m%d-%H%M%S; }
 fg()   { adb shell dumpsys activity activities | awk '/topResumedActivity/{print $3; exit}'; }
 comp() { adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN \

@@ -116,6 +116,32 @@ Functional check after reboot (launched via `am start`, 9 s each): YouTube, Spot
 Settings → all reached their main activity, process alive, 0 crash-buffer entries. Wi-Fi on, Bluetooth on, BT remote +
 IR receiver + TV keypad registered. Owner confirmed Netflix and YouTube playback and voice search work normally (manual observation). **Not verified:** HDMI-CEC.
 
+## VOID v0.1.0 / v0.2.0 — emulator only (2026-12-17)
+
+**These are not TV measurements.** Android TV 14 emulator, arm64, 2 GB RAM, software GPU (swiftshader), 1280×720 @ 213 dpi.
+Release build (R8) signed with the local debug key for the emulator.
+
+| Metric | v0.1.0 | v0.2.0 | Method |
+|---|---|---|---|
+| Release APK | 149,029 B | 168,470 B (unsigned) | `ls` |
+| Cold start to first frame (`am start -W`, n=3) | 153 / 170 / 178 ms | 149 / 149 / 145 ms | after `force-stop` |
+| Total PSS, idle on home 10 s after launch | 25,124 KB | 26,708 KB | `dumpsys meminfo` |
+| CPU while idle on home | 1 tick / 30 s | 1 tick / 60 s | `/proc/<pid>/stat` utime+stime (1 tick = 10 ms) |
+| Frames during 20 D-pad moves | — | 200 frames, p50 17 / p90 18 / p99 20 ms | `gfxinfo` (software GPU: not comparable) |
+| App discovery (debug build) | 8 ms for 4 apps | — | VOID log |
+
+### Planned comparison on the TV (after install approval)
+
+| Metric | launcherx baseline (measured, run 2) | VOID target (brief) | VOID on TV |
+|---|---|---|---|
+| Foreground PSS | 79 MiB (+ about 40–47 MiB coreservices) | < 50 MiB (stretch 30–40) | not measured |
+| Home idle CPU | 8.85% | < 5% | not measured |
+| Frame p50 / p90 during D-pad | 21 / 28 ms | ≤ 16.67 / < 22 ms | not measured |
+| Return-home from YouTube | 1136 ms | < 500 ms (as HOME) | n/a until HOME (BACK-to-VOID measurable) |
+| APK size | — | < 10 MB | 168 KB ✓ (local) |
+
+Method: the same `scripts/benchmark.sh` modes, with VOID in the foreground (`home-idle`, `jank`), and launching apps from VOID.
+
 ## Not yet measured
 
 | Metric | Planned method | Why pending |

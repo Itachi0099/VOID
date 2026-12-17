@@ -1,106 +1,139 @@
-# HANDOFF #1 — Phases 0–1 complete, Phase 2 mostly complete, Phase 3A evidence draft
+# HANDOFF #2 — Phase 4A (HOME feasibility) + Phase 5A (VOID v0.1.0 → v0.2.0)
 
-Date: 2026-12-17 · Author: Claude Code · Reviewer: GPT · Repo: local only (not published)
+Date 2026-12-17. Previous: [HANDOFF #1](docs/handoffs/HANDOFF-1.md).
+**Stop point reached:** v0.2.0 is built and verified locally and on an emulator. **Nothing was installed on the TV.** No package
+state, persistent setting or HOME role was touched. Debloating is deferred indefinitely.
 
-## 1. Completed work
+## 1. Milestones
 
-- Mac environment checked; nothing installed (adb 37.0.3 already present via Homebrew).
-- VOID repo scaffolded with docs, `.gitignore` excluding raw dumps, `.device`, keys, backups.
-- Wireless ADB: owner enabled Developer Options + Wireless debugging; Mac paired by 6-digit code; connection verified.
-- Scripts: `connect.sh` (pair/connect/check), `lib.sh` (device selection with mDNS port rediscovery),
-  `audit.sh` (read-only dump, 41 commands, 12 s), `benchmark.sh idle` (passive sampler).
-- Read-only audit written up: `docs/hardware-audit.md`, `docs/system-audit.md`.
-- Passive baseline: `docs/performance-baseline.md`.
+| Version | Commit | Scope |
+|---|---|---|
+| v0.1.0 | `b0e3bcf` | project setup, app discovery, home layout, dot-matrix wordmark + clock, date, favourites dock, D-pad navigation, launching, Android settings access, safe exit (BACK → stock launcher), basic drawer |
+| v0.2.0 | `22a749e` | design tokens, monochrome artwork, focus transitions, context menu, reordering, favourite add/remove, hide/restore, VOID settings, reduced motion, refinement |
 
-## 2. Discovered hardware (all measured)
+## 2. Architecture decisions (details in DECISIONS.md D-004…D-011, ARCHITECTURE.md)
 
-MediaTek **MT9221-Lite** (mt5867), 4× Cortex-A55 @ ≤1.5 GHz (ondemand), **32-bit-only OS** (armeabi-v7a,
-zygote32, armv7l kernel 5.15). Mali-G31, GLES 3.2. **932 MiB** RAM visible, `ro.config.low_ram=true`,
-700 MiB zram (MediaTek `mzc_hybrid_async`). `/data` 4.0 GiB, 1.3 GiB free. Panel 1080p60 only;
-**Android UI renders at 1280×720**, density 213 (960×540 dp). Google TV, Android 14 / API 34, patch 2026-06-01.
+- Kotlin + Android Views. RecyclerView is the **only** runtime library. No Compose, WebView, DI, analytics or networking.
+- Layers: `core/` (pure Kotlin, unit-tested) · `data/` (PackageManager, SharedPreferences) · `platform/` (all intents) ·
+  `ui/` (home, drawer, menu, settings, tiles, art, design tokens).
+- One activity for home, drawer and menu (layers, ViewStub-inflated on first use) plus a non-exported SettingsActivity.
+- Nothing polls: the clock updates on the system minute tick, and receivers are registered only while visible.
+- App ID `app.voidtv.launcher` (`void` is a Java keyword). minSdk 26, targetSdk 35.
+- First install = ordinary leanback app. HOME is a separate, later, approved step.
 
-## 2b. Phase 3A summary (read-only)
+## 3. Design implementation (DESIGN_SYSTEM.md)
 
-See `docs/package-analysis.md`. Most removable-looking vendor packages are **not running** → disabling them frees
-~0 RAM/CPU. `/data` storage is dominated by must-keep apps. `com.tcl.ttvs` (system UID) bundles TCL telemetry
-(BI, TrackData, Usagest, Identifier) **and** TCL OTA → RED. The stock launcher is the biggest consumer by far, so
-Phase 4 offers more than Phase 3. Settings-level levers (ambient mode, diagnostics, ad personalisation) are proposed
-before any package change.
+Tokens exactly as briefed (`#080808`, `#111111`, `#1B1B1D`, `#F5F5F5`, `#969696`, accent `#FF3B30`). A dot-matrix
+renderer draws the wordmark and clock from an original 5×7 glyph table (no font file). Other text uses the system sans-serif.
+Layout is built for 960×540 dp with 48/32/28 dp safe margins. Six 132×80 dp tiles fill the safe width exactly.
+Focus: off-white fill, dark artwork, outer ring, 1.06× scale (1.04 subtle), label below. Motion: focus 140 ms, colour
+120 ms, drawer 200 ms, menu 150/120 ms, ease-out, interruptible, transform/alpha/colour only. Reduced motion and the system
+animator scale make transitions instant. Monochrome artwork is generated on the device from each app's banner or icon,
+falling back to the app name in text.
 
-## 3. Current device state
+Emulator screenshots: `reports/screens/` (home, settings-focus, drawer, menu, settings, hidden apps, original art).
 
-Unmodified except owner-made Developer Options + Wireless debugging. 0 packages disabled.
-The audit created and deleted two temp files under `/data/local/tmp` (CPU sampling).
+## 4. Build results (local, 2026-12-17)
 
-## 4. Commands executed on the TV
+| Item | Result |
+|---|---|
+| `assembleDebug` | OK. `launcher/app/build/outputs/apk/debug/app-debug.apk`, 1.73 MB (debuggable, not minified) |
+| `assembleRelease` | OK. `launcher/app/build/outputs/apk/release/app-release-unsigned.apk`, **168,470 B** (R8 + resource shrinking) |
+| `lintDebug` (+ lintVital on release) | **No issues found** (each suppression is local and commented) |
+| Signing | Release is **unsigned** because no keystore exists yet. For the emulator a copy was signed with the local debug key (scratch only). APKs are git-ignored |
+| ABI | No native code, so it runs on the TV's 32-bit ARMv7 userspace |
 
-Only read-only commands: `getprop`, `cat /proc/*` and `/sys/*` reads, `dumpsys` (meminfo, cpuinfo,
-activity, display, SurfaceFlinger, diskstats, jobscheduler, power, media_session), `pm list`,
-`cmd package query-activities/resolve-activity/query-receivers`, `cmd role get-role-holders`, `wm size/density`
-(no args), `top`, `ps`, `df`. Full list: `scripts/audit.sh`, `scripts/benchmark.sh`.
+## 5. Dependencies, permissions and manifest (aapt2 audit of the release APK)
 
-## 5. Files created
+- Runtime: `androidx.recyclerview:recyclerview:1.3.2` → androidx core 1.7.0, collection, customview, lifecycle-runtime 2.3.1
+  (transitive), plus the Kotlin stdlib 2.0.21. Test-only: junit 4.13.2, androidx.test runner/core/ext-junit.
+- **Permissions: none.** `uses-feature` leanback and touchscreen are both `required=false`.
+- Components: `HomeActivity` (exported, MAIN + LEANBACK_LAUNCHER, singleTask) and `SettingsActivity` (not exported).
+  No services, receivers, providers or **HOME category**.
+- `allowBackup=false` + data-extraction rules that exclude everything. Preferences never leave the TV.
 
-README, CLAUDE, PROGRESS, RECOVERY, DECISIONS, ROADMAP, CHANGELOG, ARCHITECTURE (stub), HANDOFF,
-`docs/{hardware-audit,system-audit,performance-baseline}.md`, `scripts/{connect,lib,audit,benchmark}.sh`.
+## 6. Tests
 
-## 6. Measurements (passive, Settings in foreground; n=6×10 s)
+| Kind | Result |
+|---|---|
+| JVM unit (discovery, favourites/ordering, prefs persistence/reset, clock, dot font, mono mask) | **33/33 pass** |
+| Instrumented on emulator (D-pad navigation, drawer, focus restore, menu trap, long-press, reorder + persist, recreation) | **9/9 pass** |
+| Manual on emulator | launch from dock and drawer + return (focus restored), Home key → stock launcher, BACK exit, hide → restore, artwork toggle, reset, **process death → focus restored**, 30-key burst, no crashes |
 
-Idle CPU 6.35% of 4 cores · MemAvailable 316 MiB · zram 269 MiB used · launcherx 51 MiB + coreservices 47.5 MiB PSS.
-Stock home stack (launcherx ×2 + YouTube recommendations) ≈ 115 MiB PSS.
+Emulator: Android TV 14 (API 34) arm64, `tv_720p` (1280×720, 213 dpi, which matches the TV's UI), 2 GB, software GPU.
+See `docs/testing-plan.md` for the exact commands.
 
-Active run (owner-approved, 2026-12-17): home-screen idle CPU 8.85%, launcherx 79 MiB PSS in foreground;
-home D-pad frame time p50/p90/p99 = 21/28/34 ms (below 60 fps); cold launch medians YouTube 1810, Spotify 2038,
-Netflix 1775, Prime 2680 ms; warm 485/317/259/158 ms; **return-to-home 1136 ms** although launcherx is resident;
-Spotify↔YouTube switching retained both apps 8/8, relaunch ~1.1 s, MemAvailable 179–223 MiB.
-Standby/wake (short, n=1): screen off 0.75 s after Power, home resumed 0.73 s after wake, ADB back on same port
-in ~3.6 s, all apps/BT/Wi-Fi retained. Reboot (n=1): shutdown 8.6 s, first home frame 49 s, BOOT_COMPLETED 74 s,
-TCL delayed boot work at 280 s. Post-reboot app launch check: 6/6 OK.
-Full tables: `docs/performance-baseline.md`.
+## 7. Performance: baseline vs VOID
 
-## 7. Risks discovered
+| Metric | launcherx on TV (measured) | VOID v0.2.0 on emulator (measured) | VOID on TV |
+|---|---|---|---|
+| PSS idle on home | 79 MiB (+ about 40–47 MiB coreservices) | 26,708 KB (about 26 MiB) | **not measured** |
+| Idle CPU | 8.85% | 1 tick (10 ms) in 60 s, about 0.02% | **not measured** |
+| Frames during D-pad | p50 21 / p90 28 ms | p50 17 / p90 18 ms (software GPU, not comparable) | **not measured** |
+| Cold start | — | 145–149 ms | **not measured** |
+| APK | — | 168 KB (target < 10 MB) ✓ | — |
 
-1. **Launcher replacement may be hard.** launcherx is the HOME role holder at priority 2; no Default-Home
-   chooser on Google TV. Untested whether shell may change the HOME role.
-2. **32-bit only.** Any dependency shipping only arm64 native libraries will fail to install.
-3. **Tight memory.** ~230–320 MiB available; LMK low-RAM tuning. Streaming apps will be evicted when switching.
-4. **Port 5555 legacy ADB open** on the LAN while debugging is on.
-5. Disabling system packages **won't free `/product`** space (read-only partitions). Recoverable storage is
-   limited to `/data` (updates, data, caches).
-6. Unexplained secondary user `10 (new_user)` exists.
+The emulator is 64-bit with 2× the RAM and a different GPU, so its numbers show direction only. *Correction:* the
+v0.2.0 commit message says "PSS 26.7 MiB". The measured value is 26,708 KB, about 26.1 MiB.
 
-## 8. Unexpected findings
+## 8. Proposed TV install — **needs owner approval** (not executed)
 
-- Wireless debugging is reset to off at every boot; afterwards the mDNS connect service isn't advertised until a manual connect.
-- Spotify auto-starts at boot; TCL sends a private `DELAY_BOOT_COMPLETED` ~4.7 min after boot (deferred vendor work).
-- launcherx raises an account re-verification activity ~2.7 min after boot.
+Before installing: choose a signing option.
+- **(a) Debug key** (fastest, evaluation only). Moving to a release key later means uninstalling and reinstalling,
+  which loses VOID's preferences.
+- **(b) Dedicated release key** created on the Mac at `~/.android/void/` (outside the repo, never committed). I'd generate
+  it on approval. The owner keeps the password.
 
-- Return-to-home takes ~1.1 s even with launcherx resident (HOT) — slower than a warm YouTube launch.
-- Stock home screen frame p50 21 ms: navigation is below 60 fps even though "janky frames" reads <1%.
-- UI plane capped at 720p by `ro.surface_flinger.max_graphics_*` — explains soft UI text; benefits VOID's memory budget.
-- ~3.5% of idle CPU isn't attributable to any pid as shell (interrupt/softirq/short-lived work).
-- Wireless-debugging TLS port changed within minutes without any toggle by me.
+Commands (run with the TV transport selected explicitly):
 
-## 9. Decisions requiring review
+```sh
+. scripts/env.sh
+scripts/connect.sh check                                   # TV transport; re-enable Wireless debugging if rebooted
+cd launcher && ./gradlew assembleRelease                   # then sign per (a) or (b)
+adb -s <tv> install -r <signed void-0.2.0.apk>             # ordinary app; no HOME filter, no permissions
+adb -s <tv> shell am start -W -n app.voidtv.launcher/.ui.home.HomeActivity
+export VOID_TARGET_PKG=app.voidtv.launcher VOID_TARGET_ACTIVITY=app.voidtv.launcher/.ui.home.HomeActivity
+scripts/benchmark.sh home-idle 6 10   # brings VOID to front → PSS/CPU comparison
+scripts/benchmark.sh jank 3           # D-pad frame stats on VOID (DOWN opens the drawer; pattern differs from launcherx)
+```
 
-- D-001 (defer SDK install), D-002 (raw dumps never committed), D-003 (`pm disable-user` only) — see DECISIONS.md.
-- Whether to keep Wireless debugging/5555 on between sessions (security vs. convenience).
-- Whether to do limited, read-only static analysis of pulled APKs (launcherx Home handling, TCL services) to
-  answer Phase 3/4 questions — owner deciding. Firmware-level reverse engineering is ruled out by the safety rules.
-- Order of Phase 4 HOME strategies to test (role change vs. accessibility Home-key interception vs. launcherx kept as HOME).
+VOID also appears in the Google TV apps row as "VOID" with its banner. Owner checks: legibility at distance, real
+artwork in monochrome, the Inputs button, long-press OK on the TCL remote, BACK returns to Google TV.
 
-## 10. Recommended next steps
+## 9. Rollback
 
-1. Retention test with music actively playing; repeat runs at a different uptime to check variance.
-2. Standby/wake and reboot tests (also verifies ADB reconnection behaviour).
-3. Phase 3: per-package evidence (`dumpsys package`, services, receivers, PSS, `/data` footprint) for TCL,
-   MediaTek and Google TV extras → GREEN/YELLOW/RED/UNKNOWN table. No changes until approved.
-4. Phase 4 prep: install JDK 17 + Android cmdline-tools only when the PoC starts.
+`adb -s <tv> uninstall app.voidtv.launcher`, or on the TV: Settings → Apps → VOID → Uninstall. VOID changes no system
+state, so uninstalling restores the previous state completely. launcherx stays HOME throughout (RECOVERY.md).
 
-## 11. Open technical questions
+## 10. HOME feasibility findings (docs/launcher-feasibility.md)
 
-- Can `cmd role add-role-holder android.app.role.HOME` be run as shell on this build, and does it persist across reboot / OTA?
-- Does pressing Home route through launcherx regardless of role (Google TV often hard-codes this)?
-- What are `com.tcl.ttvs`, `com.tcl.waterfall.overseas`, `com.tcl.logkit`, `com.tcl.suspension` (19 MiB `ttvs` running)?
-- Is the physical eMMC 8 GB? (block device sizes not readable as shell.)
-- Where does user 10 come from?
+- **Verified:** launcherx holds the HOME role (fallback enabled) with two HOME activities at priority 2. A real system chooser
+  intent exists (`android.settings.HOME_SETTINGS` → permissioncontroller), as do REQUEST_ROLE and default-apps intents.
+  The shell user holds `MANAGE_ROLE_HOLDERS`, `MANAGE_DEFAULT_APPLICATIONS` and `BYPASS_ROLE_QUALIFICATION`. Long-press Home
+  opens the notification panel, and double-tap opens PiP. The passthrough input URI resolves only to TCL's browser.
+- **Assumed, untested:** a Home press goes to whichever app holds the role; role fallback to launcherx when VOID is
+  uninstalled; persistence across reboot and launcherx updates.
+- **Recommendation:** after the ordinary-app phase, a HOME-candidate build tested via the system chooser (approval
+  needed), with recovery drills before daily use. No shell role forcing, no disabling of launcherx, no key interception.
+
+## 11. Limitations / known gaps
+
+- Monochrome masks are tuned on emulator artwork only. Real YouTube, Netflix, Prime and Spotify banners are untested.
+  Poor separation falls back to the app name, or the owner can switch to Original artwork.
+- Long-press OK uses Android's long-press timeout. Whether the TCL remote delivers a held OK the same way is unverified.
+  MENU works as an alternative where the remote has that key.
+- The drawer was tested with 4 apps (emulator). The TV has 20 leanback apps, so scrolling and focus at grid edges need a check.
+- HOME-mode code path (BACK stays inside VOID when launched as HOME) exists but isn't exercised in any build.
+- TalkBack wasn't tested.
+- Strings are English only.
+
+## 12. Remaining hardware verification
+
+All TV metrics in §7. Remote behaviour (held keys, long-press, MENU). Artwork. Inputs button. Overscan at viewing distance.
+Behaviour across standby/wake. Memory pressure with streaming apps (onTrimMemory paths).
+
+## 13. Decisions for the owner
+
+1. Approve installing v0.2.0 on the TV as an ordinary app (yes/no), and choose signing (a) debug key or (b) dedicated key.
+2. When to start the HOME-candidate investigation (Phase 5C).
+3. Open from HANDOFF #1: HDMI-CEC check; visible names of TCL waterfall/guard/suspension (now low priority, since debloating is deferred).

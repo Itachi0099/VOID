@@ -4,7 +4,7 @@ Context for AI sessions working on this repo. Read this, then `PROGRESS.md`, the
 
 ## What this is
 
-Custom lightweight Android TV launcher + careful, reversible debloat for one TCL 43S5K
+Custom lightweight Android TV launcher (VOID) for one TCL 43S5K — debloat deferred indefinitely —
 (Android TV OS 14, reportedly 1 GB RAM). Owner reviews phase handoffs with GPT (`HANDOFF.md`).
 
 ## Hard rules (owner's non-negotiables)
@@ -28,6 +28,17 @@ Custom lightweight Android TV launcher + careful, reversible debloat for one TCL
 
 ## Environment (verified 2026-12-17)
 
-macOS 27.3 arm64, Homebrew, adb 37.0.3 (`/opt/homebrew/bin/adb`), OpenJDK 25.0.2, git 2.54.
-Not installed (not needed yet): Android SDK, Android Studio, Gradle, Kotlin. JDK 17/21 will likely
-be needed for AGP when the launcher work begins — JDK 25 may be too new for current AGP.
+macOS 27.3 arm64, Homebrew, adb 37.0.3 (`/opt/homebrew/bin/adb`), git 2.54. JDK 17 (`openjdk@17`, keg-only),
+Android SDK in `~/Library/Android/sdk` (platform 35, build-tools 35.0.0, emulator, `android-34;android-tv;arm64-v8a`).
+No Android Studio. **Always `. scripts/env.sh` first** (sets JAVA_HOME/ANDROID_HOME for that shell only).
+
+## VOID launcher
+
+- Project: `launcher/` (wrapper Gradle 8.10.2, AGP 8.7.3, Kotlin 2.0.21). App ID `app.voidtv.launcher`.
+- Verify: `cd launcher && ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease`;
+  emulator tests: start AVD `void_tv_720p`, then `ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest`.
+- Gradle network can time out in the sandbox. Run gradlew outside the sandbox if dependency resolution hangs.
+- When the emulator and the TV are both connected, always pass `-s` / `ANDROID_SERIAL`. **Never install on the TV
+  without explicit owner approval** (HANDOFF #2 has the proposed commands).
+- Design tokens are in three places, which must stay in sync: `res/values/colors.xml`, `ui/design/Tokens.kt`, `DESIGN_SYSTEM.md`.
+- Keep: zero permissions, no HOME filter (until approved), no network, no polling, RecyclerView as the only dependency.

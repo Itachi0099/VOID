@@ -3,6 +3,7 @@
 Legend: `[x]` done and verified · `[~]` in progress · `[ ]` not started
 
 Last verified device state: **unmodified** apart from owner-enabled Developer Options + Wireless debugging.
+VOID has **not** been installed on the TV.
 
 ## Phase 0 — Environment and connection
 
@@ -64,6 +65,24 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
 - [x] Owner: Netflix + YouTube playback and voice search work normally after the reboot (2026-12-17, manual observation). HDMI-CEC not checked.
 - [ ] Decision: reverse engineering (read-only APK analysis) yes/no.
 
+## Phase 4A — HOME feasibility (read-only, 2026-12-17)
+
+- [x] HOME declarations, role holder, chooser/role intents, shell role permissions, Home-key policy, input intents.
+- [x] `docs/launcher-feasibility.md` (verified facts vs assumptions). No APK pulled or modified, no DRM inspected.
+- [ ] Owner decision: when to test a HOME-candidate build (separate approval).
+
+## Phase 5A — VOID build (local + emulator only)
+
+- [x] Toolchain: JDK 17, SDK cmdline-tools, platform 35, build-tools 35, Gradle wrapper 8.10.2 (D-004).
+- [x] v0.1.0 (`b0e3bcf`): home, dot-matrix clock, dock, D-pad, launching, Android settings, safe exit, drawer.
+- [x] v0.2.0 (`22a749e`): context menu, reorder, favourites/hidden management, VOID settings, motion polish.
+- [x] Verified: 33 unit tests, 9 emulator instrumented tests, lint clean, manifest/permission/dependency audit,
+      release APK 168 KB, emulator PSS about 26 MiB, emulator idle CPU about 0%.
+- [ ] **Install on the TV — awaiting owner approval** (HANDOFF #2 §8).
+- [ ] TV measurements: PSS, CPU, frames, launch/return latency vs the launcherx baseline.
+- [ ] Owner visual check at viewing distance; real app artwork in monochrome.
+
 ## Phase-end
 
-- [x] `HANDOFF.md` #1 for GPT review (2026-12-17).
+- [x] HANDOFF #1 for GPT review (2026-12-17) — now `docs/handoffs/HANDOFF-1.md`.
+- [x] `HANDOFF.md` #2 — Phase 4A + 5A (2026-12-17).
