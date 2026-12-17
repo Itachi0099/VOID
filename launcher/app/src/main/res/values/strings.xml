@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VOID</string>
+    <string name="all_apps">All apps</string>
+    <string name="applications">Applications</string>
+    <string name="settings">Settings</string>
+    <string name="inputs">Inputs</string>
+    <string name="am">AM</string>
+    <string name="pm">PM</string>
+    <string name="error_cannot_open">Could not open this app</string>
+</resources>

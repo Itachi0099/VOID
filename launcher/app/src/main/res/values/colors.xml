@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VOID design tokens. Keep in sync with ui/design/Tokens.kt and DESIGN_SYSTEM.md. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+    <color name="void_bg">#080808</color>
+    <color name="void_surface">#111111</color>
+    <color name="void_tile">#1B1B1D</color>
+    <color name="void_tile_focused">#F5F5F5</color>
+    <color name="void_text">#F5F5F5</color>
+    <color name="void_text_secondary">#969696</color>
+    <color name="void_on_focused">#080808</color>
+    <color name="void_accent">#FF3B30</color>
+</resources>

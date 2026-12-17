@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Void" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/void_bg</item>
+        <item name="android:colorBackground">@color/void_bg</item>
+        <item name="android:colorAccent">@color/void_text</item>
+        <item name="android:textColorPrimary">@color/void_text</item>
+        <item name="android:textColorSecondary">@color/void_text_secondary</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+
+    <style name="Void.Text" parent="">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/void_text</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="Void.Text.Secondary">
+        <item name="android:textColor">@color/void_text_secondary</item>
+    </style>
+    <style name="Void.Text.Title">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+</resources>

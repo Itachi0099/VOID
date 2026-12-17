@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawer_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/void_bg"
+    tools:ignore="Overdraw"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingStart="@dimen/safe_h"
+    android:paddingTop="@dimen/safe_top"
+    android:paddingEnd="@dimen/safe_h">
+
+    <TextView
+        android:id="@+id/drawer_title"
+        style="@style/Void.Text.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:accessibilityHeading="true"
+        tools:targetApi="28"
+        android:text="@string/applications" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/drawer_grid"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="-6dp"
+        android:layout_marginTop="52dp"
+        android:layout_marginEnd="-6dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="@dimen/safe_bottom"
+        android:scrollbars="none" />
+</FrameLayout>

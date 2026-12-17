@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="DotMatrixView">
+        <attr name="dotText" format="string" />
+        <attr name="dotPitch" format="dimension" />
+        <attr name="dotSize" format="dimension" />
+        <attr name="dotColor" format="color" />
+    </declare-styleable>
+    <declare-styleable name="LineIconView">
+        <attr name="iconKind" format="enum">
+            <enum name="gear" value="0" />
+            <enum name="input" value="1" />
+            <enum name="grid" value="2" />
+        </attr>
+        <attr name="focusDisc" format="boolean" />
+    </declare-styleable>
+</resources>

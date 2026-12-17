@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/tile_root"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:defaultFocusHighlightEnabled="false"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:longClickable="true"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/tile_gap_half"
+    android:paddingTop="@dimen/tile_focus_room"
+    android:paddingEnd="@dimen/tile_gap_half"
+    android:paddingBottom="6dp">
+
+    <app.voidtv.launcher.ui.tile.TileCardView
+        android:id="@+id/tile_card"
+        android:layout_width="@dimen/tile_w"
+        android:layout_height="@dimen/tile_h"
+        android:clipChildren="false"
+        android:importantForAccessibility="no">
+
+        <TextView
+            android:id="@+id/tile_fallback"
+            style="@style/Void.Text"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="2"
+            android:padding="10dp"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <app.voidtv.launcher.ui.icons.LineIconView
+            android:id="@+id/tile_glyph"
+            android:layout_width="@dimen/tile_glyph"
+            android:layout_height="@dimen/tile_glyph"
+            android:layout_gravity="center"
+            android:visibility="gone"
+            app:focusDisc="false"
+            app:iconKind="grid" />
+    </app.voidtv.launcher.ui.tile.TileCardView>
+
+    <TextView
+        android:id="@+id/tile_label"
+        style="@style/Void.Text"
+        android:layout_width="@dimen/tile_w"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/tile_label_gap"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:textSize="15sp" />
+
+    <View
+        android:id="@+id/tile_mark"
+        android:layout_width="@dimen/tile_mark"
+        android:layout_height="@dimen/tile_mark"
+        android:layout_marginTop="5dp"
+        android:background="@color/void_accent"
+        android:importantForAccessibility="no"
+        android:visibility="invisible" />
+</LinearLayout>
