@@ -81,7 +81,7 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
 - [x] Dedicated release key created by the owner (`scripts/make-release-key.sh`, password owner-only); signed with
       `scripts/sign-release.sh` (2026-12-17).
 - [x] Installed on the TV as an ordinary app (owner-approved, 2026-12-17). HOME role unchanged.
-- [ ] **Remove the accidental user-10 install** — awaiting owner approval (see RECOVERY.md).
+- [ ] Accidental user-10 install: **owner chose to leave it for now** (2026-12-17); removal command in RECOVERY.md.
 - [x] TV functional check: dock, top controls, drawer (20 apps), launch Netflix, Home → stock launcher, focus restored,
       Inputs → tvcenter, BACK → stock launcher, 0 crashes.
 - [x] TV measurements (docs/performance-baseline.md): PSS 51.1 MiB (target < 50 ✗), own idle CPU about 0.07%, frames p50/p90

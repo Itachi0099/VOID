@@ -145,7 +145,7 @@ Behaviour across standby/wake. Memory pressure with streaming apps (onTrimMemory
   The password was never seen or stored by Claude. Gradle no longer reads any signing properties. Cert SHA-256 is in RECOVERY.md.
 - Installed `void-0.2.0-release.apk` (181,893 B). Before and after: HOME holder = launcherx, 0 disabled packages, /data free 1.1 GiB.
 - **Incident:** the install defaulted to all users, so VOID is also installed for secondary user 10 (not running). The fix,
-  `pm uninstall --user 10 app.voidtv.launcher`, awaits owner approval. Future installs use `--user 0`.
+  `pm uninstall --user 10 app.voidtv.launcher`, was offered; the owner chose to leave it for now. Future installs use `--user 0`.
 - Functional (verified on TV with `adb input` key events): see docs/testing-plan.md. Inputs opens tvcenter.
 - Measured on TV: PSS 51.1 MiB (target < 50, missed by about 1 MiB; 8.1 MiB private dirty, 22.9 MiB private-clean `.so`,
   assumed GPU driver). VOID's idle CPU about 0.07%. Frames p50/p90 **11/12 ms** vs launcherx 21/28. Hot return 132 ms.

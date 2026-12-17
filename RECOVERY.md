@@ -8,7 +8,7 @@ Only debugging settings have been changed (by the owner, Phase 0). No packages o
 **VOID 0.2.0 is installed as an ordinary app** (2026-12-17 15:32). HOME role unchanged (launcherx), 0 disabled packages,
 /data free unchanged (1.1 GiB). **Incident:** `adb install` installed VOID for user 0 *and* secondary user 10 (the default
 is all users). User 10 is not running. Removing it from user 10 (`adb shell pm uninstall --user 10 app.voidtv.launcher`)
-is awaiting owner approval. Future installs must use `adb install --user 0`.
+was offered; **owner decided to leave it for now** (2026-12-17). Future installs must use `adb install --user 0`.
 
 ## Phase 0 changes (user-made, via TV settings)
 
