@@ -98,6 +98,11 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
 - [ ] Physical remote check with owner.
 - [ ] HOME chooser + recovery drill on the TV (separate approval).
 
+## v0.4.0 (2026-12-17)
+
+- [x] Debloat audit; 4 GREEN packages disabled for user 0 (owner-approved, RECOVERY.md). VOID 0.4.0 installed on TV.
+- [ ] Remote checklist, Settings-without-launcher check, HOME drill (owner at TV).
+
 ## Phase-end
 
 - [x] HANDOFF #1 for GPT review (2026-12-17) — now `docs/handoffs/HANDOFF-1.md`.

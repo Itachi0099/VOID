@@ -49,3 +49,11 @@ must be tested before VOID is ever selected as HOME.
 - **If a future build is ever selected as HOME:** uninstall as above (role falls back to launcherx — *to be verified*),
   or open the system chooser `adb shell am start -a android.settings.HOME_SETTINGS` (intent verified to exist, UI untested).
 - **Last resort:** factory reset is NOT part of this project's plan and requires owner decision.
+
+## 2026-12-17 — VOID 0.4.0 update + 4 packages disabled for user 0 (owner-approved)
+Run: `adb install -r --user 0 void-0.4.0-release.apk`;
+`pm disable-user --user 0` com.google.android.play.games, com.google.android.videos,
+com.google.android.youtube.tvmusic, com.tcl.waterfall.overseas.
+Rollback without ADB: Settings → Apps → See all apps → (Show system apps) → <app> → **Enable**.
+Rollback with ADB: `adb shell pm enable --user 0 <pkg>` for each; for VOID, `adb install -r -d --user 0 ~/.android/void/void-0.3.0-release.apk`.
+User 10: not touched (the shared APK code updates for every user that has VOID).

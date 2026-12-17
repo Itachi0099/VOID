@@ -32,3 +32,12 @@ Rollback: `pm enable --user 0 <pkg>`, or Settings → Apps → <app> → Enable.
   in VOID only.
 - Inputs stay on the home Inputs button. Android Settings stays at the home gear → Android settings.
 - Existing users get only the newly hidden packages, added once. Their own choices are kept (unit test).
+
+## Applied 2026-12-17 (owner-approved, verified)
+- TV runs **VOID 0.4.0**: owner-signed, installed with `--user 0`, 0 crashes.
+  - Measured: cold start 2365 ms on the first launch after the update (includes the first app scan).
+  - Observed: VOID's app list shows exactly the 6 target apps.
+- Disabled for user 0: Play Games, Play Movies, YouTube Music, TCL Channel. User 10 has 0 packages disabled.
+  HOME is still launcherx. Google TV home still loads.
+  - Observed: Google TV's "Your apps" still shows TCL Channel and YouTube Music tiles, possibly stale; not tested.
+- Observed: VOID shows colour artwork and a 12 h clock. These are saved VOID settings, kept across the update.

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v0.4.0 — 2026-12-17 (`8d0b3cc`; installed on TV)
+- Default library: YouTube, Spotify, Netflix, Prime Video, JioHotstar, Play Store; other apps hidden in VOID only
+  (one-time migration keeps user choices). 37 unit / 9 instrumented tests pass.
+
 ## v0.3.0 — 2026-12-17 (`5464b3e`; unit + emulator verified; NOT yet installed on the TV)
 - HOME-capable `activity-alias` (`.HomeAlias`), **disabled by default**; VOID settings → Home screen (offer as Home,
   system chooser, open Google TV home). A Home intent while running returns to the dock.
