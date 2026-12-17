@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v0.3.0 — 2026-12-17 (`5464b3e`; unit + emulator verified; NOT yet installed on the TV)
+- HOME-capable `activity-alias` (`.HomeAlias`), **disabled by default**; VOID settings → Home screen (offer as Home,
+  system chooser, open Google TV home). A Home intent while running returns to the dock.
+- App discovery on a background thread + on-disk label cache; drawer prewarmed when idle; drawer resets when VOID is left.
+- Monochrome symbols (themed icon → adaptive foreground → legacy icon) with optical sizing; banner fallback; gradient
+  masks rejected; plate symbols keep their interior; monogram fallback (no duplicated names).
+- Dock defaults: YouTube, Spotify, Netflix, Prime Video, JioHotstar. Vendor utilities hidden by default (VOID prefs only).
+- Fix: first run without cached list put initial focus on Settings.
+- 36 unit / 9 instrumented tests pass; lint clean; release 174 KB unsigned.
+
 ## v0.2.0 — 2026-12-17 (built and verified locally + on emulator; NOT installed on the TV)
 - Context menu on long-press OK (or MENU): Move, Add/Remove favourite, Hide from VOID, App info;
   "VOID settings" on the All apps tile. Focus trapped in the menu; BACK returns focus to the tile.

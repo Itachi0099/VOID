@@ -90,6 +90,13 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
       (226–609 ms), drawer stays open after leaving via Home, memory just over target.
 - [ ] Owner visual check at viewing distance; real app artwork in monochrome.
 
+## v0.3.0 (`5464b3e`, 2026-12-17)
+
+- [x] HOME alias (disabled) + Home screen settings; async discovery + cache; drawer prewarm/reset; symbol artwork;
+      new dock defaults + vendor default-hidden. Verified: 36 unit, 9 emulator tests, lint, emulator visual check.
+- [ ] Owner signs 0.3.0 + approves TV install (`--user 0`) → re-measure on TV.
+- [ ] HOME chooser + recovery drill on the TV (separate approval).
+
 ## Phase-end
 
 - [x] HANDOFF #1 for GPT review (2026-12-17) — now `docs/handoffs/HANDOFF-1.md`.
