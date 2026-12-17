@@ -94,7 +94,8 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
 
 - [x] HOME alias (disabled) + Home screen settings; async discovery + cache; drawer prewarm/reset; symbol artwork;
       new dock defaults + vendor default-hidden. Verified: 36 unit, 9 emulator tests, lint, emulator visual check.
-- [ ] Owner signs 0.3.0 + approves TV install (`--user 0`) → re-measure on TV.
+- [x] 0.3.0 signed by owner, installed on TV (`--user 0`, 2026-12-17); screenshots + benchmarks done (GPT_REVIEW_REPORT §5).
+- [ ] Physical remote check with owner.
 - [ ] HOME chooser + recovery drill on the TV (separate approval).
 
 ## Phase-end
