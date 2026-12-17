@@ -38,6 +38,11 @@
     <string name="s_animation_subtle">Subtle</string>
     <string name="s_reduced_motion">Reduced motion</string>
     <string name="s_reduced_motion_system">On (system)</string>
+    <string name="s_home">Home screen</string>
+    <string name="home_subtitle">VOID opens like any other app. To use it as Home, turn on the option below, then choose VOID in the system\'s Home chooser. To undo: choose Google TV there, turn the option off, or uninstall VOID — Google TV becomes Home again.</string>
+    <string name="home_offer">Offer VOID as Home</string>
+    <string name="home_choose">Choose default Home app</string>
+    <string name="home_open_stock">Open Google TV home</string>
     <string name="s_android_settings">Android settings</string>
     <string name="s_reset">Reset VOID preferences</string>
     <string name="s_about">About VOID</string>

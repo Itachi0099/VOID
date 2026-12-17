@@ -34,6 +34,7 @@ class SettingsActivity : Activity() {
         data object Hidden : Page()
         data object ConfirmReset : Page()
         data object About : Page()
+        data object Home : Page()
     }
 
     private val app get() = application as VoidApp
@@ -106,6 +107,7 @@ class SettingsActivity : Activity() {
             Page.Hidden -> hidden()
             Page.ConfirmReset -> confirmReset()
             Page.About -> about()
+            Page.Home -> home()
         }
         adapter.submit(rows)
         focusRow(target.coerceIn(0, maxOf(0, rows.size - 1)))
@@ -168,6 +170,7 @@ class SettingsActivity : Activity() {
             Row("reduced", getString(R.string.s_reduced_motion),
                 if (systemAnimOff) getString(R.string.s_reduced_motion_system) else onOff(s.reducedMotion),
             ) { update { it.copy(reducedMotion = !it.reducedMotion) } },
+            Row("home", getString(R.string.s_home), onOff(Platform.isHomeOffered(this))) { open(Page.Home) },
             Row("android", getString(R.string.s_android_settings)) { Platform.openSystemSettings(this) },
             Row("reset", getString(R.string.s_reset)) { open(Page.ConfirmReset) },
             Row("about", getString(R.string.s_about), BuildConfig.VERSION_NAME) { open(Page.About) },
@@ -242,6 +245,19 @@ class SettingsActivity : Activity() {
                 Toast.makeText(this, R.string.reset_done, Toast.LENGTH_SHORT).show()
                 back()
             },
+        )
+    }
+
+    private fun home(): List<Row> {
+        heading(R.string.s_home, R.string.home_subtitle)
+        val offered = Platform.isHomeOffered(this)
+        return listOf(
+            Row("offer", getString(R.string.home_offer), onOff(offered)) {
+                Platform.setHomeOffered(this, !offered)
+                render(keepFocus = true)
+            },
+            Row("choose", getString(R.string.home_choose)) { Platform.openHomeChooser(this) },
+            Row("stock", getString(R.string.home_open_stock)) { Platform.openStockHome(this) },
         )
     }
 

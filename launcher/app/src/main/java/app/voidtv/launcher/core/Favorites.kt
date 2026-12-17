@@ -13,7 +13,18 @@ object Favorites {
         "com.spotify.tv.android",
         "com.netflix.ninja",
         "com.amazon.amazonvideo.livingroom",
-        "com.android.vending",
+        "in.startv.hotstar",                 // JioHotstar
+    )
+
+    /**
+     * Vendor utilities hidden from VOID until the user restores them (VOID preference only — the packages stay
+     * installed and enabled). Applied only while the user has never edited the hidden list.
+     */
+    val DEFAULT_HIDDEN: Set<String> = setOf(
+        "com.tcl.guard",                     // Safety Guard
+        "com.tcl.suspension",                // Quick panel
+        "com.tcl.browser",                   // BrowseHere
+        "com.tcl.waterfall.overseas",        // TCL Channel
     )
 
     /** What the dock shows: stored order (or defaults on first run), installed and not hidden. */

@@ -41,6 +41,23 @@
             </intent-filter>
         </activity>
 
+        <!--
+          HOME-capable entry point. DISABLED by default: VOID is never offered as Home until the owner turns
+          "Offer VOID as Home" on in VOID settings, and even then the system chooser decides. Disabling it again
+          (or uninstalling VOID) returns Home to Google TV.
+        -->
+        <activity-alias
+            android:name=".HomeAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:targetActivity=".ui.home.HomeActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- VOID's own preferences. Not exported: reachable only from VOID. -->
         <activity
             android:name=".ui.settings.SettingsActivity"

@@ -3,6 +3,7 @@ package app.voidtv.launcher.ui.home
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -61,6 +62,10 @@ class HomeActivity : Activity(), TileHost {
 
     private var seenRevision = -1L
     private var settingsApplied = false
+    private var prewarmed = false
+    /** Initial dock focus is owed until the first app list arrives (cold start without a cached list). */
+    private var initialFocusPending = true
+    private var launchedFromDrawer = false
     private var appsDirty = true
     private var dockFocus = 0
 
@@ -109,6 +114,7 @@ class HomeActivity : Activity(), TileHost {
         app.apps.addListener(packageListener)
         refresh()
         if (savedInstanceState?.getBoolean(STATE_DRAWER_OPEN) == true) {
+            initialFocusPending = false
             openDrawer(savedInstanceState.getInt(STATE_DRAWER_FOCUS))
         } else {
             focusDock(dockFocus)
@@ -145,6 +151,25 @@ class HomeActivity : Activity(), TileHost {
     override fun onStop() {
         super.onStop()
         clock.stop()
+        // Leaving VOID (Home, another app) resets to the dock — except when an app was opened from the drawer.
+        if (!launchedFromDrawer) {
+            if (menu.isOpen) menu.close()
+            drawer.closeNow()
+            homeContent.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+            homeContent.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        }
+        launchedFromDrawer = false
+    }
+
+    /** Home pressed while VOID is HOME (via the alias): return to the dock's first tile. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+            if (menu.isOpen) menu.close()
+            endMove()
+            if (drawer.isOpen) drawer.close { focusDock(0) } else focusDock(0)
+        }
     }
 
     override fun onDestroy() {
@@ -178,9 +203,28 @@ class HomeActivity : Activity(), TileHost {
             appsDirty = true
         }
         if (!appsDirty) return
+        // Never block the UI on PackageManager: the disk cache draws instantly, the background refresh follows.
+        if (app.apps.snapshot() == null) return
         appsDirty = false
         dockAdapter.submit(dockItems())
         if (drawer.isOpen) drawer.submit(drawerItems())
+        if (initialFocusPending) {
+            initialFocusPending = false
+            if (!drawer.isOpen && !menu.isOpen) focusDock(dockFocus)
+        }
+        if (!prewarmed) {
+            prewarmed = true
+            Looper.myQueue().addIdleHandler { prewarmDrawer(); false }
+        }
+    }
+
+    /** When idle after the first frame: inflate the drawer and decode its artwork in the background. */
+    private fun prewarmDrawer() {
+        if (isFinishing) return
+        drawer.prepare()
+        val w = resources.getDimensionPixelSize(R.dimen.tile_logo_w)
+        val h = resources.getDimensionPixelSize(R.dimen.tile_logo_h)
+        drawerItems().forEach { (it as? TileItem.App)?.let { a -> app.artwork.load(a.entry, settings.artwork, w, h) {} } }
     }
 
     private fun storedFavourites(): List<String> = app.prefs.favourites() ?: Favorites.DEFAULTS
@@ -318,7 +362,7 @@ class HomeActivity : Activity(), TileHost {
         when (item) {
             is TileItem.AllApps -> { rememberDockFocus(); openDrawer(0) }
             is TileItem.App -> {
-                if (drawer.isOpen) drawer.rememberFocus() else rememberDockFocus()
+                if (drawer.isOpen) { drawer.rememberFocus(); launchedFromDrawer = true } else rememberDockFocus()
                 Platform.launchApp(this, item.entry)
             }
         }

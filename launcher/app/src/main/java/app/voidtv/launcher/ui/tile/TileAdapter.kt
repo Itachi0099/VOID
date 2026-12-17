@@ -84,7 +84,7 @@ class TileHolder(view: View, private val host: TileHost, private val labelMode: 
                 label.text = e.label
                 itemView.contentDescription = e.label
                 glyph.visibility = View.GONE
-                fallback.text = e.label
+                fallback.text = monogram(e.label) // the full name is already the label below
                 val style = host.artStyle
                 val (w, h) = if (style == ArtworkStyle.ORIGINAL) cardW to cardH else maskW to maskH
                 val key = host.artwork.key(e, style, w, h)
@@ -127,6 +127,11 @@ class TileHolder(view: View, private val host: TileHost, private val labelMode: 
         }
     }
 }
+
+/** "Sony LIV" → "SL", "JioHotstar" → "J". */
+internal fun monogram(label: String): String =
+    label.split(' ', '-', '_').filter { it.isNotBlank() }.take(2).joinToString("") { it.first().uppercase() }
+        .ifEmpty { "?" }
 
 class TileAdapter(private val host: TileHost, private val labelMode: LabelMode) :
     RecyclerView.Adapter<TileHolder>() {

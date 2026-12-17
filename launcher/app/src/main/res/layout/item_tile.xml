@@ -31,9 +31,9 @@
             android:layout_height="match_parent"
             android:ellipsize="end"
             android:gravity="center"
-            android:maxLines="2"
-            android:padding="10dp"
-            android:textSize="15sp"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textSize="26sp"
             android:visibility="gone" />
 
         <app.voidtv.launcher.ui.icons.LineIconView

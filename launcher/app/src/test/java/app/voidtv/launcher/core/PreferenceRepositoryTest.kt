@@ -10,7 +10,7 @@ class PreferenceRepositoryTest {
     @Test fun defaultsWhenEmpty() {
         val r = PreferenceRepository(InMemoryStore())
         assertNull(r.favourites())
-        assertEquals(emptySet<String>(), r.hidden())
+        assertEquals(Favorites.DEFAULT_HIDDEN, r.hidden())
         assertEquals(VoidSettings(), r.settings())
     }
 
@@ -54,6 +54,12 @@ class PreferenceRepositoryTest {
         r.reset()
         assertTrue(r.revision > r1)
         assertNull(r.favourites())
+        assertEquals(Favorites.DEFAULT_HIDDEN, r.hidden())
+    }
+
+    @Test fun restoringEveryDefaultHiddenAppIsRemembered() {
+        val r = PreferenceRepository(InMemoryStore())
+        r.setHidden(emptySet())
         assertEquals(emptySet<String>(), r.hidden())
     }
 }

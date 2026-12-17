@@ -13,6 +13,7 @@ object MonoMask {
 
     const val MIN_COVERAGE = 0.02f
     const val MAX_COVERAGE = 0.80f
+    private const val MAX_MIDTONE = 0.45f
     private const val RAMP_START = 28
     private const val RAMP_END = 96
 
@@ -28,6 +29,7 @@ object MonoMask {
                 val a = argb[i] ushr 24
                 out[i] = a.toByte(); sum += a
             }
+            sum = knockOutPlate(argb, out) ?: sum
         } else {
             val br = median(border) { (it shr 16) and 0xFF }
             val bg = median(border) { (it shr 8) and 0xFF }
@@ -50,7 +52,15 @@ object MonoMask {
             }
         }
         val coverage = sum.toFloat() / (255f * argb.size)
-        return if (coverage < MIN_COVERAGE || coverage > MAX_COVERAGE) null else out
+        if (coverage < MIN_COVERAGE || coverage > MAX_COVERAGE) return null
+        // Photographic/gradient artwork separates into mostly mid-grey: not a logo. Clean logos are mostly
+        // solid with anti-aliased edges. (Alpha-defined artwork is exempt: its alpha is authored.)
+        if (!transparentBorder) {
+            var inked = 0; var mid = 0
+            for (b in out) { val v = b.toInt() and 0xFF; if (v > 24) { inked++; if (v in 48..207) mid++ } }
+            if (inked > 0 && mid > inked * MAX_MIDTONE) return null
+        }
+        return out
     }
 
     private fun borderPixels(p: IntArray, w: Int, h: Int): IntArray {
@@ -68,5 +78,49 @@ object MonoMask {
         val half = values.size / 2
         for (i in 0..255) { seen += hist[i]; if (seen > half) return i }
         return 255
+    }
+
+    /**
+     * A symbol drawn as one dominant colour "plate" with a contrasting interior (e.g. a play triangle) would
+     * otherwise become a solid blob. Keep the plate and cut the interior out, like official monochrome icons.
+     * Returns the new mask sum, or null when the artwork is not plate-like (single colour, multicolour).
+     */
+    private fun knockOutPlate(argb: IntArray, out: ByteArray): Long? {
+        val hist = IntArray(4096)
+        var opaque = 0
+        for (p in argb) {
+            if ((p ushr 24) < 200) continue
+            opaque++
+            hist[(((p shr 20) and 0xF) shl 8) or (((p shr 12) and 0xF) shl 4) or ((p shr 4) and 0xF)]++
+        }
+        if (opaque == 0) return null
+        var key = 0
+        for (k in hist.indices) if (hist[k] > hist[key]) key = k
+        if (hist[key] < opaque / 2) return null
+        val pr = ((key shr 8) and 0xF) * 16 + 8
+        val pg = ((key shr 4) and 0xF) * 16 + 8
+        val pb = (key and 0xF) * 16 + 8
+        fun diff(p: Int) = maxOf(
+            kotlin.math.abs(((p shr 16) and 0xFF) - pr),
+            kotlin.math.abs(((p shr 8) and 0xFF) - pg),
+            kotlin.math.abs((p and 0xFF) - pb),
+        )
+        var contrast = 0
+        for (p in argb) if ((p ushr 24) >= 200 && diff(p) >= RAMP_END) contrast++
+        if (contrast < opaque * 3 / 100) return null
+        var sum = 0L
+        for (i in argb.indices) {
+            val p = argb[i]
+            val a = p ushr 24
+            val d = diff(p)
+            val keep = when {
+                d <= RAMP_START -> 255
+                d >= RAMP_END -> 0
+                else -> 255 - (d - RAMP_START) * 255 / (RAMP_END - RAMP_START)
+            }
+            val m = keep * a / 255
+            out[i] = m.toByte(); sum += m
+        }
+        return sum
     }
 }

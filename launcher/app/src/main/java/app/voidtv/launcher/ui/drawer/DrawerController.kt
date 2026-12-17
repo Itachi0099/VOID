@@ -30,6 +30,7 @@ class DrawerController(
     val view: View? get() = root
 
     private fun ensure(): View = root ?: stub.inflate().also { v ->
+        v.visibility = View.GONE // inflated hidden; open() shows it
         root = v
         val g: RecyclerView = v.findViewById(R.id.drawer_grid)
         val columns = v.resources.getInteger(R.integer.drawer_columns)
@@ -40,6 +41,18 @@ class DrawerController(
         g.adapter = a
         grid = g
         adapter = a
+    }
+
+    /** Inflate ahead of time (idle), so the first open costs no inflation. */
+    fun prepare() { ensure() }
+
+    /** Close without animation (activity going to the background). */
+    fun closeNow() {
+        val v = root ?: return
+        if (v.visibility != View.VISIBLE) return
+        v.animate().cancel()
+        v.visibility = View.GONE
+        lastFocused = 0
     }
 
     fun submit(items: List<TileItem>) {

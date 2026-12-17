@@ -36,6 +36,28 @@ class MonoMaskTest {
         assertEquals(0, m[0].u())
     }
 
+    @Test fun plateSymbolKeepsItsInteriorAsAHole() {
+        // Red plate with a white "triangle" block on a transparent background (like a play-button symbol).
+        val px = IntArray(w * h) { i -> val x = i % w; val y = i / w
+            when {
+                x in 16..23 && y in 7..12 -> 0xFFFFFFFF.toInt()
+                x in 6..33 && y in 3..16 -> 0xFFFF0000.toInt()
+                else -> 0
+            } }
+        val m = MonoMask.compute(px, w, h)!!
+        assertEquals(255, m[4 * w + 8].u())   // plate kept
+        assertEquals(0, m[9 * w + 20].u())    // interior cut out
+        assertEquals(0, m[0].u())             // background
+    }
+
+    @Test fun gradientArtIsRejected() {
+        // Soft grey ramp (like a photographic banner) on an opaque frame: separates into mid-tones, so it is not a logo.
+        val px = IntArray(w * h) { i -> val x = i % w; val y = i / w
+            if (x == 0 || y == 0 || x == w - 1 || y == h - 1) 0xFF000000.toInt()
+            else { val g = (x * 110 / w); (0xFF shl 24) or (g shl 16) or (g shl 8) or g } }
+        assertNull(MonoMask.compute(px, w, h))
+    }
+
     @Test fun nearlyEmptyOrSolidArtIsRejected() {
         assertNull(MonoMask.compute(IntArray(w * h) { 0xFF202020.toInt() }, w, h))
         // Logo covering everything except the border → >80 % coverage → rejected.

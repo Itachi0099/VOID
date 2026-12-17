@@ -8,7 +8,7 @@ class FavoritesTest {
     private val sp = "com.spotify.tv.android"
     private val nf = "com.netflix.ninja"
     private val pv = "com.amazon.amazonvideo.livingroom"
-    private val ps = "com.android.vending"
+    private val ps = "in.startv.hotstar"
 
     @Test fun defaultsOnlyWhereInstalled() {
         assertEquals(listOf(yt, nf), Favorites.displayed(null, setOf(yt, nf, "other"), emptySet()))

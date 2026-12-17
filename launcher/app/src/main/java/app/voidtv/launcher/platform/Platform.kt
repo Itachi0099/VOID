@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
 import android.util.Log
@@ -40,6 +41,42 @@ object Platform {
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
+
+    // ------------------------------------------------------------------ HOME (alias; never forced)
+
+    private fun homeAlias(context: Context) = ComponentName(context, "app.voidtv.launcher.HomeAlias")
+
+    fun isHomeOffered(context: Context): Boolean = context.packageManager.getComponentEnabledSetting(homeAlias(context)) ==
+        PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+
+    /** Enables/disables VOID's own HOME alias. Changes only VOID's component; the role holder is untouched. */
+    fun setHomeOffered(context: Context, offered: Boolean) {
+        context.packageManager.setComponentEnabledSetting(
+            homeAlias(context),
+            if (offered) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            PackageManager.DONT_KILL_APP,
+        )
+    }
+
+    /** The system's own default-Home chooser (verified to exist on the TCL 43S5K); falls back to default apps. */
+    fun openHomeChooser(context: Context): Boolean {
+        val pm = context.packageManager
+        val candidates = listOf(Settings.ACTION_HOME_SETTINGS, Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS, Settings.ACTION_SETTINGS)
+        for (action in candidates) {
+            val i = Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (i.resolveActivity(pm) != null) return start(context, i)
+        }
+        return false
+    }
+
+    /** Opens the Google TV home explicitly (works whoever holds the HOME role). */
+    fun openStockHome(context: Context): Boolean = start(
+        context,
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(STOCK_HOME)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+    )
+
+    const val STOCK_HOME = "com.google.android.apps.tv.launcherx"
 
     /** Intent that opens the TV's input/source app, or null if this device has none (button is hidden). */
     fun inputsIntent(context: Context): Intent? {

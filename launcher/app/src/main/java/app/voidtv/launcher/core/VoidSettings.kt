@@ -45,7 +45,7 @@ class PreferenceRepository(private val store: KeyValueStore) {
 
     fun setFavourites(list: List<String>) = write(K_FAVOURITES, encodeList(list))
 
-    fun hidden(): Set<String> = store.get(K_HIDDEN)?.let(::decodeList)?.toSet() ?: emptySet()
+    fun hidden(): Set<String> = store.get(K_HIDDEN)?.let(::decodeList)?.toSet() ?: Favorites.DEFAULT_HIDDEN
 
     fun setHidden(set: Set<String>) = write(K_HIDDEN, encodeList(set.sorted()))
 

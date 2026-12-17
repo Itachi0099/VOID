@@ -15,6 +15,10 @@ import app.voidtv.launcher.core.AppEntry
 import app.voidtv.launcher.core.ArtworkStyle
 import app.voidtv.launcher.core.MonoMask
 import java.nio.ByteBuffer
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
+import android.os.Build
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -86,18 +90,49 @@ class ArtworkCache(context: Context, lowRam: Boolean) {
 
     private fun render(entry: AppEntry, style: ArtworkStyle, w: Int, h: Int): Art {
         val info = pm.getActivityInfo(ComponentName(entry.packageName, entry.activityName), 0)
-        val banner: Drawable? = info.loadBanner(pm)
-        return if (banner != null) {
-            renderDrawable(banner, style, w, h, fillOriginal = true)
-        } else {
-            var icon: Drawable = info.loadIcon(pm)
-            // For a monochrome glyph the adaptive foreground layer is the logo; its background is decoration.
-            if (style == ArtworkStyle.MONOCHROME && icon is AdaptiveIconDrawable && icon.foreground != null) {
-                icon = icon.foreground
-            }
+        if (style == ArtworkStyle.ORIGINAL) {
+            info.loadBanner(pm)?.let { return renderDrawable(it, style, w, h, fillOriginal = true) }
             val side = (minOf(w, h) * 0.78f).toInt()
-            renderDrawable(icon, style, side, side, fillOriginal = false)
+            return renderDrawable(info.loadIcon(pm), style, side, side, fillOriginal = false)
         }
+        // Monochrome: prefer the app's standalone symbol (themed icon → adaptive foreground → legacy icon);
+        // fall back to the banner wordmark, then to a monogram (Art.None).
+        val icon = info.loadIcon(pm)
+        val symbol: Drawable = if (icon is AdaptiveIconDrawable) {
+            (if (Build.VERSION.SDK_INT >= 33) icon.monochrome else null) ?: icon.foreground ?: icon
+        } else icon
+        val src = (h * 2).coerceAtMost(256)
+        (renderDrawable(symbol, style, src, src, fillOriginal = false) as? Art.Mask)?.let { return fit(it.bitmap, w, h) }
+        info.loadBanner(pm)?.let { b ->
+            (renderDrawable(b, style, w * 2, h * 2, fillOriginal = false) as? Art.Mask)?.let { return fit(it.bitmap, w, h) }
+        }
+        return Art.None
+    }
+
+    /**
+     * Crops a mask to its visible bounds and scales it to a consistent *optical* size: equal visual area for every
+     * logo (square symbols and wide wordmarks alike), aspect ratio preserved, clamped to the box.
+     */
+    private fun fit(mask: Bitmap, w: Int, h: Int): Art {
+        val mw = mask.width; val mh = mask.height
+        val buf = ByteArray(mask.rowBytes * mh)
+        mask.copyPixelsToBuffer(ByteBuffer.wrap(buf))
+        var l = mw; var t = mh; var r = -1; var btm = -1
+        for (y in 0 until mh) for (x in 0 until mw) {
+            if ((buf[y * mask.rowBytes + x].toInt() and 0xFF) > 24) {
+                if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > btm) btm = y
+            }
+        }
+        if (r < 0) { mask.recycle(); return Art.None }
+        val bw = (r - l + 1).toFloat(); val bh = (btm - t + 1).toFloat()
+        var k = OPTICAL * h / kotlin.math.sqrt(bw * bh)
+        k = minOf(k, w * 0.92f / bw, h * MAX_HEIGHT / bh)
+        val dw = bw * k; val dh = bh * k
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8)
+        val left = (w - dw) / 2f; val top = (h - dh) / 2f
+        Canvas(out).drawBitmap(mask, Rect(l, t, r + 1, btm + 1), RectF(left, top, left + dw, top + dh), FIT_PAINT)
+        mask.recycle()
+        return Art.Mask(out)
     }
 
     private fun renderDrawable(d: Drawable, style: ArtworkStyle, w: Int, h: Int, fillOriginal: Boolean): Art {
@@ -125,5 +160,12 @@ class ArtworkCache(context: Context, lowRam: Boolean) {
         }
         alpha.copyPixelsFromBuffer(ByteBuffer.wrap(bytes))
         return Art.Mask(alpha)
+    }
+
+    private companion object {
+        /** Logo visual size: sqrt(area) as a fraction of box height. */
+        const val OPTICAL = 0.50f
+        const val MAX_HEIGHT = 0.62f
+        val FIT_PAINT = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     }
 }
