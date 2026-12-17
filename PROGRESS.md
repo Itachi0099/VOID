@@ -42,8 +42,10 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
 ## Phase 2 — Performance baseline
 
 - [x] `scripts/benchmark.sh idle` (passive) — run 1: CPU 6.35%, MemAvailable 316 MiB, launcherx 51 + 47.5 MiB PSS.
-- [~] `docs/performance-baseline.md` — passive part done.
-- [ ] Home-screen idle, frame jank, app cold/warm launch, return-home, app-switch retention (needs owner OK: sends input).
+- [x] `docs/performance-baseline.md` run 2 (owner-approved, active): home idle CPU 8.85% / launcherx 79 MiB;
+      frame p50/p90 21/28 ms; cold launch YT 1810 / Spotify 2038 / Netflix 1775 / Prime 2680 ms;
+      warm 485 / 317 / 259 / 158 ms; return-home 1136 ms; Spotify↔YouTube both retained 8/8.
+- [ ] Retention test with Spotify actively playing (needs owner).
 - [ ] Cold boot + wake-from-standby timing; ADB reconnection after both (needs owner).
 
 ## Phase-end

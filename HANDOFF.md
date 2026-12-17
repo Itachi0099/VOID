@@ -1,4 +1,4 @@
-# HANDOFF #1 — Phase 0 complete, Phase 1 complete, Phase 2 partial
+# HANDOFF #1 — Phase 0 complete, Phase 1 complete, Phase 2 mostly complete
 
 Date: 2026-12-17 · Author: Claude Code · Reviewer: GPT · Repo: local only (not published)
 
@@ -41,6 +41,12 @@ README, CLAUDE, PROGRESS, RECOVERY, DECISIONS, ROADMAP, CHANGELOG, ARCHITECTURE 
 Idle CPU 6.35% of 4 cores · MemAvailable 316 MiB · zram 269 MiB used · launcherx 51 MiB + coreservices 47.5 MiB PSS.
 Stock home stack (launcherx ×2 + YouTube recommendations) ≈ 115 MiB PSS.
 
+Active run (owner-approved, 2026-12-17): home-screen idle CPU 8.85%, launcherx 79 MiB PSS in foreground;
+home D-pad frame time p50/p90/p99 = 21/28/34 ms (below 60 fps); cold launch medians YouTube 1810, Spotify 2038,
+Netflix 1775, Prime 2680 ms; warm 485/317/259/158 ms; **return-to-home 1136 ms** although launcherx is resident;
+Spotify↔YouTube switching retained both apps 8/8, relaunch ~1.1 s, MemAvailable 179–223 MiB.
+Full tables: `docs/performance-baseline.md`.
+
 ## 7. Risks discovered
 
 1. **Launcher replacement may be hard.** launcherx is the HOME role holder at priority 2; no Default-Home
@@ -54,6 +60,8 @@ Stock home stack (launcherx ×2 + YouTube recommendations) ≈ 115 MiB PSS.
 
 ## 8. Unexpected findings
 
+- Return-to-home takes ~1.1 s even with launcherx resident (HOT) — slower than a warm YouTube launch.
+- Stock home screen frame p50 21 ms: navigation is below 60 fps even though "janky frames" reads <1%.
 - UI plane capped at 720p by `ro.surface_flinger.max_graphics_*` — explains soft UI text; benefits VOID's memory budget.
 - ~3.5% of idle CPU isn't attributable to any pid as shell (interrupt/softirq/short-lived work).
 - Wireless-debugging TLS port changed within minutes without any toggle by me.
@@ -62,12 +70,13 @@ Stock home stack (launcherx ×2 + YouTube recommendations) ≈ 115 MiB PSS.
 
 - D-001 (defer SDK install), D-002 (raw dumps never committed), D-003 (`pm disable-user` only) — see DECISIONS.md.
 - Whether to keep Wireless debugging/5555 on between sessions (security vs. convenience).
+- Whether to do limited, read-only static analysis of pulled APKs (launcherx Home handling, TCL services) to
+  answer Phase 3/4 questions — owner deciding. Firmware-level reverse engineering is ruled out by the safety rules.
 - Order of Phase 4 HOME strategies to test (role change vs. accessibility Home-key interception vs. launcherx kept as HOME).
 
 ## 10. Recommended next steps
 
-1. Owner-present active benchmark: home-screen idle, gfxinfo jank on D-pad sweeps, cold/warm launch ×5
-   for YouTube/Spotify/Netflix/Prime, return-to-home, app-switch retention.
+1. Retention test with music actively playing; repeat runs at a different uptime to check variance.
 2. Standby/wake and reboot tests (also verifies ADB reconnection behaviour).
 3. Phase 3: per-package evidence (`dumpsys package`, services, receivers, PSS, `/data` footprint) for TCL,
    MediaTek and Google TV extras → GREEN/YELLOW/RED/UNKNOWN table. No changes until approved.

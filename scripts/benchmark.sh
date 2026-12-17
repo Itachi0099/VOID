@@ -38,7 +38,111 @@ idle() {
   echo "raw: $out"
 }
 
+# ---------------- ACTIVE modes: send key events / start and force-stop apps (no persistent changes) -------------
+key()  { adb shell input keyevent "$@"; }
+home() { key KEYCODE_HOME; }
+ts()   { date +%Y%m%d-%H%M%S; }
+fg()   { adb shell dumpsys activity activities | awk '/topResumedActivity/{print $3; exit}'; }
+comp() { adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN \
+           -c android.intent.category.LEANBACK_LAUNCHER "$1" | tail -1 | tr -d '\r'; }
+# am start -W → "TotalTime WaitTime LaunchState"
+amstart() { adb shell am start -W "$@" 2>&1 | tr -d '\r' | awk -F': ' '
+  /^LaunchState/{s=$2} /^TotalTime/{t=$2} /^WaitTime/{w=$2} END{printf "%s\t%s\t%s", (t?t:"n/a"), (w?w:"n/a"), (s?s:"n/a")}'; }
+
+# Home-screen frame stats while sweeping the D-pad across rows.
+jank() {
+  local runs=${1:-3} out="reports/raw/bench-jank-$(ts).tsv"; mkdir -p reports/raw
+  printf 'run\ttotal_frames\tjanky\tjanky_pct\tp50_ms\tp90_ms\tp95_ms\tp99_ms\n' > "$out"
+  for ((r=1;r<=runs;r++)); do
+    home; sleep 6
+    adb shell dumpsys gfxinfo "$LAUNCHER" reset >/dev/null
+    for row in 1 2 3; do
+      for i in $(seq 1 8); do key KEYCODE_DPAD_RIGHT; sleep 0.35; done
+      for i in $(seq 1 8); do key KEYCODE_DPAD_LEFT;  sleep 0.35; done
+      key KEYCODE_DPAD_DOWN; sleep 0.6
+    done
+    for row in 1 2 3; do key KEYCODE_DPAD_UP; sleep 0.6; done
+    adb shell dumpsys gfxinfo "$LAUNCHER" | tr -d '\r' | awk -v r=$r '
+      /Total frames rendered:/{t=$4} /Janky frames:/{j=$3; p=$4} /50th percentile:/{a=$3} /90th percentile:/{b=$3}
+      /95th percentile:/{c=$3} /99th percentile:/{d=$3}
+      END{gsub(/[()%ms]/,"",p); gsub(/ms/,"",a); gsub(/ms/,"",b); gsub(/ms/,"",c); gsub(/ms/,"",d);
+          printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", r,t,j,p,a,b,c,d}' | tee -a "$out"
+  done
+  summarize "$out" 2 3 4 5 6 7 8
+}
+
+# Cold (force-stopped) and warm (backgrounded) launches of one package.
+launch() {
+  local pkg=$1 n=${2:-5} c out; c=$(comp "$pkg")
+  out="reports/raw/bench-launch-${pkg##*.}-$(ts).tsv"; mkdir -p reports/raw
+  printf 'kind\trun\ttotal_ms\twait_ms\tlaunch_state\n' > "$out"
+  echo "== $pkg ($c)"
+  for ((i=1;i<=n;i++)); do
+    home; sleep 3; adb shell am force-stop "$pkg"; sleep 3
+    printf 'cold\t%d\t%s\n' $i "$(amstart -n "$c")" | tee -a "$out"; sleep 8
+  done
+  for ((i=1;i<=n;i++)); do
+    home; sleep 4
+    printf 'warm\t%d\t%s\n' $i "$(amstart -n "$c")" | tee -a "$out"; sleep 5
+  done
+  home; sleep 2
+  for k in cold warm; do
+    printf '%s median total_ms: %s\n' $k "$(awk -v k=$k '$1==k && $3!="n/a"{print $3}' "$out" | median)"
+  done
+  echo "raw: $out"
+}
+
+# Time to bring the home screen back from a foreground app (am start HOME intent ≈ Home button).
+returnhome() {
+  local app=${1:-com.google.android.youtube.tv} n=${2:-5} c out
+  c=$(comp "$app"); out="reports/raw/bench-returnhome-$(ts).tsv"
+  printf 'run\ttotal_ms\twait_ms\tlaunch_state\n' > "$out"
+  for ((i=1;i<=n;i++)); do
+    adb shell am start -n "$c" >/dev/null; sleep 8
+    printf '%d\t%s\n' $i "$(amstart -a android.intent.action.MAIN -c android.intent.category.HOME)" | tee -a "$out"; sleep 4
+  done
+  printf 'median total_ms: %s\n' "$(tail -n +2 "$out" | cut -f2 | grep -v n/a | median)"
+}
+
+# Alternate Spotify ↔ YouTube; record launch state and whether the other app's process survived.
+switch() {
+  local n=${1:-4} a=com.spotify.tv.android b=com.google.android.youtube.tv ca cb out
+  ca=$(comp $a); cb=$(comp $b); out="reports/raw/bench-switch-$(ts).tsv"
+  printf 'step\tto\ttotal_ms\twait_ms\tlaunch_state\tother_alive\tmem_avail_mb\n' > "$out"
+  for ((i=1;i<=n;i++)); do
+    for t in a b; do
+      local tc to other; [[ $t == a ]] && { tc=$ca; to=$a; other=$b; } || { tc=$cb; to=$b; other=$a; }
+      local r; r=$(amstart -n "$tc"); sleep 8
+      local alive; alive=$(adb shell pidof "$other" >/dev/null && echo yes || echo no)
+      local mem; mem=$(adb shell cat /proc/meminfo | awk '/MemAvailable/{print int($2/1024)}')
+      printf '%d\t%s\t%s\t%s\t%s\n' $i "${to##*.}" "$r" "$alive" "$mem" | tee -a "$out"
+    done
+  done
+  home
+  echo "raw: $out"
+}
+
+summarize() { # summarize <file> <cols...> — medians of numeric columns
+  local f=$1; shift; echo "--- medians"
+  for col in "$@"; do printf '%-14s %s\n' "$(head -1 "$f" | cut -f$col)" "$(tail -n +2 "$f" | cut -f$col | grep -E '^[0-9.]+$' | median)"; done
+  echo "raw: $f"
+}
+
 case "${1:-}" in
-  idle) shift; idle "$@" ;;
-  *) echo "usage: $0 idle [samples] [interval_s]"; exit 2 ;;
+  idle)       shift; idle "$@" ;;
+  home-idle)  shift; home; sleep 15; idle "$@" ;;
+  jank)       shift; jank "$@" ;;
+  launch)     shift; launch "$@" ;;
+  returnhome) shift; returnhome "$@" ;;
+  switch)     shift; switch "$@" ;;
+  *) cat <<EOF
+usage: $0 <mode>
+  idle [n] [s]            passive sampler (no input)
+  home-idle [n] [s]       press Home, then passive sampler        (ACTIVE)
+  jank [runs]             launcher frame stats during D-pad sweep  (ACTIVE)
+  launch <pkg> [n]        n cold + n warm launches                 (ACTIVE: force-stops pkg)
+  returnhome [pkg] [n]    app → Home intent timing                 (ACTIVE)
+  switch [n]              Spotify <-> YouTube retention            (ACTIVE)
+EOF
+     exit 2 ;;
 esac
