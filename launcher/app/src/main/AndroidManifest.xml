@@ -40,5 +40,11 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- VOID's own preferences. Not exported: reachable only from VOID. -->
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|uiMode|screenSize|smallestScreenSize|screenLayout|density|fontScale"
+            android:exported="false" />
     </application>
 </manifest>

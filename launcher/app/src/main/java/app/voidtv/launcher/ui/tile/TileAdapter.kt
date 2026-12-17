@@ -111,13 +111,16 @@ class TileHolder(view: View, private val host: TileHost, private val labelMode: 
     }
 
     private fun applyFocus(f: Float) {
-        val s = 1f + (host.motion.focusScale - 1f) * f
+        val m = host.motion
+        val s = 1f + (m.focusScale - 1f) * f
         card.scaleX = s
         card.scaleY = s
-        card.setFocusFraction(f)
-        glyph.focusFraction = f
-        glyph.tint = VoidColors.blend(VoidColors.TEXT, VoidColors.ON_FOCUSED, f)
-        fallback.setTextColor(VoidColors.blend(VoidColors.TEXT, VoidColors.ON_FOCUSED, f))
+        // Colour leads scale slightly (colour token 120 ms vs focus/scale 140 ms).
+        val c = if (f >= 1f || m.colorMs >= m.focusMs) f else (f * m.focusMs / m.colorMs).coerceAtMost(1f)
+        card.setFocusFraction(c)
+        glyph.focusFraction = c
+        glyph.tint = VoidColors.blend(VoidColors.TEXT, VoidColors.ON_FOCUSED, c)
+        fallback.setTextColor(VoidColors.blend(VoidColors.TEXT, VoidColors.ON_FOCUSED, c))
         when (labelMode) {
             LabelMode.ON_FOCUS -> label.alpha = f
             LabelMode.ALWAYS -> label.setTextColor(VoidColors.blend(VoidColors.TEXT_SECONDARY, VoidColors.TEXT, f))
@@ -127,6 +130,8 @@ class TileHolder(view: View, private val host: TileHost, private val labelMode: 
 
 class TileAdapter(private val host: TileHost, private val labelMode: LabelMode) :
     RecyclerView.Adapter<TileHolder>() {
+
+    private companion object { val PAYLOAD_MARK = Any() }
 
     var items: List<TileItem> = emptyList()
         private set
@@ -138,6 +143,20 @@ class TileAdapter(private val host: TileHost, private val labelMode: LabelMode) 
         items = newItems
         @Suppress("NotifyDataSetChanged") // ≤ a few dozen items; stable ids keep focus
         notifyDataSetChanged()
+    }
+
+    /** Moves one item, keeping its view (and therefore focus) attached. */
+    fun move(from: Int, to: Int) {
+        if (from == to || from !in items.indices || to !in items.indices) return
+        items = items.toMutableList().apply { add(to, removeAt(from)) }
+        notifyItemMoved(from, to)
+    }
+
+    fun refreshMarks() = notifyItemRangeChanged(0, items.size, PAYLOAD_MARK)
+
+    override fun onBindViewHolder(holder: TileHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it === PAYLOAD_MARK }) holder.refreshMark()
+        else holder.bind(items[position])
     }
 
     override fun getItemCount() = items.size

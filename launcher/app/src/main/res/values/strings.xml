@@ -8,4 +8,64 @@
     <string name="am">AM</string>
     <string name="pm">PM</string>
     <string name="error_cannot_open">Could not open this app</string>
+
+    <!-- Context menu -->
+    <string name="menu_move">Move</string>
+    <string name="menu_add_favourite">Add to favourites</string>
+    <string name="menu_remove_favourite">Remove from favourites</string>
+    <string name="menu_hide">Hide from VOID</string>
+    <string name="menu_app_info">App info</string>
+    <string name="menu_void_settings">VOID settings</string>
+    <string name="moving_hint">Move with ◀ ▶ · OK to finish</string>
+    <string name="hidden_toast">%1$s hidden from VOID. Restore it in VOID settings.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">VOID preferences are stored only on this TV. Nothing here changes other apps or system settings.</string>
+    <string name="s_favourites">Favourites and order</string>
+    <string name="s_hidden">Hidden apps</string>
+    <string name="s_artwork">App artwork</string>
+    <string name="s_artwork_mono">Monochrome</string>
+    <string name="s_artwork_original">Original</string>
+    <string name="s_clock_format">Clock format</string>
+    <string name="s_clock_system">System (%1$s)</string>
+    <string name="s_clock_12">12-hour</string>
+    <string name="s_clock_24">24-hour</string>
+    <string name="s_show_clock">Show clock</string>
+    <string name="s_show_date">Show date</string>
+    <string name="s_animation">Animation</string>
+    <string name="s_animation_standard">Standard</string>
+    <string name="s_animation_subtle">Subtle</string>
+    <string name="s_reduced_motion">Reduced motion</string>
+    <string name="s_reduced_motion_system">On (system)</string>
+    <string name="s_android_settings">Android settings</string>
+    <string name="s_reset">Reset VOID preferences</string>
+    <string name="s_about">About VOID</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+
+    <string name="fav_subtitle">Shown in the dock, left to right. Select an app to move or remove it.</string>
+    <string name="fav_add">Add favourites</string>
+    <string name="fav_position">Position %1$d of %2$d</string>
+    <string name="fav_move_up">Move earlier</string>
+    <string name="fav_move_down">Move later</string>
+    <string name="fav_add_subtitle">Select an app to add it to the end of the dock.</string>
+    <string name="fav_none_left">Every app is already a favourite</string>
+    <string name="hidden_subtitle">Hidden apps are only hidden inside VOID. They stay installed and enabled. Select one to restore it.</string>
+    <string name="hidden_none">No hidden apps</string>
+    <string name="restore">Restore</string>
+    <string name="reset_subtitle">Clears favourites, order, hidden apps and display options in VOID. Installed apps and system settings are not affected.</string>
+    <string name="reset_confirm">Reset</string>
+    <string name="cancel">Cancel</string>
+    <string name="reset_done">VOID preferences reset</string>
+    <string name="about_subtitle">A lightweight home screen for Android TV.</string>
+    <string name="about_version">Version</string>
+    <string name="about_permissions">Permissions</string>
+    <string name="about_permissions_value">None</string>
+    <string name="about_network">Network, analytics, accounts</string>
+    <string name="about_network_value">None</string>
+    <string name="about_storage">Preferences</string>
+    <string name="about_storage_value">On this TV only</string>
+    <string name="about_remove">Remove VOID</string>
+    <string name="about_remove_value">Android settings › Apps</string>
 </resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Void.Text"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="@drawable/row_bg"
+    android:clickable="true"
+    android:defaultFocusHighlightEnabled="false"
+    android:duplicateParentState="false"
+    android:ellipsize="end"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:textColor="@color/row_text"
+    android:textSize="17sp" />

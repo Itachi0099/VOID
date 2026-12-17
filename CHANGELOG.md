@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## v0.2.0 — 2026-12-17 (built and verified locally + on emulator; NOT installed on the TV)
+- Context menu on long-press OK (or MENU): Move, Add/Remove favourite, Hide from VOID, App info;
+  "VOID settings" on the All apps tile. Focus trapped in the menu; BACK returns focus to the tile.
+- Dock reorder mode: LEFT/RIGHT carry the tile (held keys repeat), OK/UP/DOWN/BACK finish; persisted.
+- VOID Settings: favourites and order (move earlier/later, remove, add), hidden apps (restore),
+  artwork monochrome/original, clock format system/12 h/24 h, show clock, show date, animation
+  standard/subtle, reduced motion (also follows the system animator setting), Android settings,
+  reset VOID preferences (with confirmation), About. The gear opens VOID settings.
+- Hiding affects VOID only — never disables or uninstalls anything. Hidden favourites keep their place.
+- Focus polish: colour leads scale (120 ms vs 140 ms); menu in 150 ms / out 120 ms; settings rows fade 120 ms.
+- Tests: 33 JVM unit tests; 9 instrumented tests (navigation, menu trap, long-press, reorder+persist,
+  recreation). Lint: no issues. Release APK 168 KB.
+
 ## v0.1.0 — 2026-12-17 (built and verified locally + on emulator; NOT installed on the TV)
 - Native Kotlin/Views launcher app `app.voidtv.launcher` in `launcher/` (AGP 8.7.3, Kotlin 2.0.21,
   min 26 / target 35). Only runtime dependency: `androidx.recyclerview:recyclerview:1.3.2`.
@@ -8,7 +21,8 @@
 - App discovery via MAIN/LEANBACK_LAUNCHER, de-duplicated, alphabetical; live package add/remove updates.
 - Monochrome artwork masks from banners/icons, bounded LRU cache, background decode, trim-memory aware.
 - D-pad: LEFT/RIGHT in dock (no wrap-out), UP → top controls, DOWN → drawer, OK launches, BACK closes the
-  drawer or exits to the stock launcher. Focus is restored after returning and across process recreation.
+  drawer or exits to the stock launcher. Focus is restored after returning and across process recreation
+  (process-death restore verified on the emulator during v0.2.0 testing).
 - Drawer: 6-column alphabetical grid with labels, inflated on first use.
 - Manifest: zero permissions, one activity, no HOME category, backup disabled.
 - Tests: 31 JVM unit tests, 5 instrumented D-pad navigation tests (emulator). Lint: no issues.

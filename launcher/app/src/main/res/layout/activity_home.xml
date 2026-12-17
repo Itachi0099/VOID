@@ -135,4 +135,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout="@layout/view_drawer" />
+
+    <ViewStub
+        android:id="@+id/menu_stub"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout="@layout/view_menu" />
 </FrameLayout>

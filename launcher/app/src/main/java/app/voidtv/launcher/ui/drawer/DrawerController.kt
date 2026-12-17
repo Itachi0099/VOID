@@ -27,6 +27,7 @@ class DrawerController(
         private set
 
     val isOpen: Boolean get() = root?.visibility == View.VISIBLE
+    val view: View? get() = root
 
     private fun ensure(): View = root ?: stub.inflate().also { v ->
         root = v
