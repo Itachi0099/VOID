@@ -114,13 +114,12 @@ owner re-enabled it. Pairing persisted (no code needed). New TLS port, and the T
 
 Functional check after reboot (launched via `am start`, 9 s each): YouTube, Spotify, Netflix, Prime Video, Play Store,
 Settings → all reached their main activity, process alive, 0 crash-buffer entries. Wi-Fi on, Bluetooth on, BT remote +
-IR receiver + TV keypad registered. **Not verified:** actual video/DRM playback, voice search, HDMI-CEC.
+IR receiver + TV keypad registered. Owner confirmed Netflix and YouTube playback and voice search work normally (manual observation). **Not verified:** HDMI-CEC.
 
 ## Not yet measured
 
 | Metric | Planned method | Why pending |
 |---|---|---|
 | Long standby (≥ 10 min) → wake, ADB behaviour | `powerwatch.sh` + owner | needs time |
-| Playback check (Netflix/YouTube DRM, voice search) | owner watches 10 s each | needs owner |
 | Retention while Spotify is playing | `switch` with playback started | needs owner to start music |
 | Remote responsiveness | `getevent` timestamps vs. frame present — or manual stopwatch | needs physical remote |

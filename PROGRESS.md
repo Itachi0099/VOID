@@ -51,7 +51,7 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
 - [x] Standby/wake (short, ~13 s suspend): screen off 0.75 s, screen on 0.02 s, home resumed 0.73 s, ADB back ~3.6 s.
 - [x] Reboot: shutdown 8.6 s, first home frame 49.1 s, BOOT_COMPLETED 74.4 s, TCL delayed boot work 280 s after command.
 - [x] Post-reboot function check: 6 key apps launch, no crashes; Wi-Fi, BT, remotes OK.
-- [ ] Owner: playback/DRM spot-check (Netflix, YouTube), voice search, HDMI-CEC.
+- [x] Owner: playback (Netflix, YouTube) and voice search OK after reboot (manual). HDMI-CEC still unchecked.
 - [ ] Long standby (≥10 min) wake test.
 
 ## Phase 3A — read-only package evidence (no changes)
@@ -61,7 +61,7 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
 - [x] `docs/package-analysis.md` — preliminary RED/YELLOW/GREEN/UNKNOWN draft for review.
 - [x] Identified OTA paths: Google (`gms` SystemUpdatePanoActivity) and TCL (`com.tcl.ttvs` versionUpdateApp) → both RED.
 - [ ] Owner: identify `tcl.waterfall.overseas`, `tcl.guard`, `tcl.suspension` by their visible names.
-- [ ] Owner: playback/DRM, voice search, HDMI-CEC spot-check after the reboot.
+- [x] Owner: Netflix + YouTube playback and voice search work normally after the reboot (2026-12-17, manual observation). HDMI-CEC not checked.
 - [ ] Decision: reverse engineering (read-only APK analysis) yes/no.
 
 ## Phase-end
