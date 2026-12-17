@@ -1,49 +1,43 @@
 # VOID
 
-A lightweight, ad-free home screen experience for Android TV, developed against a
-TCL 43S5K (Android TV OS 14).
+VOID is a lightweight, ad-free Android TV launcher written in Kotlin. Pin your favourite apps to the dock, hide clutter and navigate everything with a TV remote. The launcher works offline and requires no root access.
 
-**Status:** VOID v0.2.0 is built and verified locally and on an Android TV emulator. **Not installed on the TV.**
-The TV is unmodified apart from owner-enabled debugging. Debloating is deferred indefinitely.
+![VOID home screen on the Android TV emulator in v0.1](reports/screens/v0.1-home-emulator.png)
 
-![VOID home (emulator)](reports/screens/v0.1-home-emulator.png)
+## Using VOID
 
-## Build
+Version **0.4.0** was tested on a TCL 43S5K running Android TV 14. VOID supports Android 8.0 (API 26) and later.
+
+- **Open an app** with the D-pad and OK. Hold OK or press Menu on a tile to move it, change favourites, hide it or view app info.
+- **Reorder the dock** by choosing Move, pressing Left or Right, then pressing OK to finish.
+- **Find a missing app** under VOID settings → Hidden apps. The default library shows YouTube, Spotify, Netflix, Prime Video, JioHotstar and Play Store when installed. Hiding an app in VOID leaves it installed and enabled.
+- **Customise the display** from the gear icon. Choose monochrome or original artwork, adjust the clock and date, or reduce motion.
+
+| Tile menu | Settings |
+| --- | --- |
+| ![Tile actions in v0.2](reports/screens/v0.2-menu-emulator.png) | ![VOID settings in v0.2](reports/screens/v0.2-settings-emulator.png) |
+
+## Build and try it
+
+Install JDK 17 and Android SDK Platform 35. Set JAVA_HOME and ANDROID_HOME for your machine. On macOS with Homebrew and the default Android Studio SDK location, you can source `scripts/env.sh` from the repository root.
 
 ```sh
-. scripts/env.sh          # JDK 17 + Android SDK for this shell
 cd launcher
-./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease
+./gradlew testDebugUnitTest lintDebug assembleDebug
 ```
 
-Outputs: `launcher/app/build/outputs/apk/{debug,release}/`. Release signing reads `~/.android/void/keystore.properties`
-(outside the repo). Without that file the release APK is left unsigned.
+With an Android TV emulator running or a TV connected through ADB, install the debug build from the same directory.
 
-## Principles
+```sh
+./gradlew installDebug
+```
 
-- Reversible: every device change has a documented rollback in [RECOVERY.md](RECOVERY.md).
-- Evidence first: no change without a measurement before and after.
-- No root, no bootloader unlock, no custom firmware, no DRM changes.
-- The launcher (later phases) is native Kotlin, no WebView, no telemetry, no network requirement.
+Open VOID from your apps to try it first. To offer it as a Home app, go to **VOID settings → Home screen**. This option is off by default. The available Home choices depend on your TV firmware.
 
-## Layout
+For a release build, run `./gradlew assembleRelease`. The unsigned APK is under `app/build/outputs/apk/release/`.
 
-| Path | Purpose |
-|---|---|
-| `PROGRESS.md` | Source of truth for task status |
-| `CLAUDE.md` | Context for AI sessions resuming the work |
-| `DECISIONS.md` | Architecture/process decision log |
-| `RECOVERY.md` | How to undo everything |
-| `HANDOFF.md` | Phase-end report for external review |
-| `ARCHITECTURE.md`, `DESIGN_SYSTEM.md` | How VOID is built and how it looks |
-| `CHANGELOG.md`, `ROADMAP.md` | Releases and what comes later |
-| `docs/` | Audit, baseline, feasibility and testing write-ups (redacted) |
-| `scripts/` | `connect.sh`, `audit.sh` (read-only), later `benchmark.sh`, `restore.sh` |
-| `reports/raw/` | Raw device dumps — **git-ignored**, may contain private identifiers |
-| `backups/` | Package/settings snapshots — **git-ignored** |
-| `launcher/` | VOID Android project (Gradle wrapper, `app/`, `tools/gen_dot_assets.py`) |
-| `reports/screens/` | Emulator screenshots (no device data) |
+## Project notes
 
-## Not yet licensed / not published
+The Android project lives in [launcher/](launcher/). Device audit scripts are separate from the app and are optional. See [Recovery](RECOVERY.md) for rollback steps.
 
-Do not publish this repository until the owner approves and a license is chosen.
+[Changelog](CHANGELOG.md) · [Architecture](ARCHITECTURE.md) · [Design system](DESIGN_SYSTEM.md) · [Roadmap](ROADMAP.md)
