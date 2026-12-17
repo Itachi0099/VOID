@@ -1,0 +1,28 @@
+# --- Private device data: never commit ---
+reports/raw/
+reports/**/*.raw.txt
+backups/*
+!backups/.gitkeep
+.device
+.env
+.env.*
+*.log
+
+# --- Signing material ---
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# --- Android / Gradle build output ---
+launcher/**/build/
+launcher/.gradle/
+launcher/.idea/
+launcher/captures/
+*.apk
+*.aab
+*.iml
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
