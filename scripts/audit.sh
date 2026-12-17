@@ -3,9 +3,8 @@
 # Output: reports/raw/<timestamp>/  (git-ignored: contains serials/MACs/accounts — redact before sharing)
 set -uo pipefail
 cd "$(dirname "$0")/.."
-target=$(cat .device 2>/dev/null || true)
-export ANDROID_SERIAL=${ANDROID_SERIAL:-$target}
-[[ "$(adb get-state 2>/dev/null)" == device ]] || { echo "TV not connected (run scripts/connect.sh)"; exit 1; }
+. scripts/lib.sh
+void_select_device || exit 1
 
 out="reports/raw/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$out"

@@ -2,7 +2,7 @@
 
 Legend: `[x]` done and verified · `[~]` in progress · `[ ]` not started
 
-Last verified device state: **unmodified** (no ADB connection yet).
+Last verified device state: **unmodified** apart from owner-enabled Developer Options + Wireless debugging.
 
 ## Phase 0 — Environment and connection
 
@@ -10,14 +10,26 @@ Last verified device state: **unmodified** (no ADB connection yet).
       Android SDK / Studio / Gradle / Kotlin absent — not needed for Phase 0–3.
 - [x] Create VOID repo, docs skeleton, `.gitignore` excluding private data.
 - [x] `scripts/connect.sh` and read-only `scripts/audit.sh`.
-- [ ] Enable Developer Options on TV (manual).
-- [ ] Identify available debugging options on TCL firmware (USB debugging / Wireless debugging / network ADB).
-- [ ] Enable the supported debugging method.
-- [ ] Pair Mac with TV.
-- [ ] Connect; confirm `adb devices -l` shows the TV as `device` (not `unauthorized`).
-- [ ] Verify identity: `ro.product.model` = 43S5K (or the TCL internal codename), Android 14 / API 34.
-- [ ] Verify stability (reconnect after TV standby; note whether pairing persists).
-- [ ] Verify read-only shell access.
+- [x] Enable Developer Options on TV (owner, via Settings → System → About → build ×7).
+- [x] Debugging options on this firmware: **Wireless debugging** available (Android 11+ TLS pairing).
+      Legacy TCP ADB on **port 5555 is also open** (`service.adb.tcp.port=5555`) — not used; see security note.
+- [x] Enable Wireless debugging (owner).
+- [x] Pair Mac with TV via 6-digit code (`adb pair`) — succeeded 2026-12-17.
+- [x] Connect: `adb devices -l` shows `device product:G13_2K_GB model:Smart_TV device:G13`.
+- [x] Verify identity: TCL, `ro.oem.key1=ATV00104325S5K` (43" S5K), Google TV (`ro.tcl.product_type=GTV`),
+      Android 14 / API 34, build UKN2.241110.001 / AU13, SoC MediaTek MT9221-Lite (mt5867, "t56"), Mali GPU,
+      `ro.config.low_ram=true`.
+- [x] Verify read-only shell access: `id -u` = 2000 (shell user, not root).
+- [~] Stability (measured 2026-12-17): 15/15 `adb shell echo` over 30 s, latency min 44 / median 61 / max 74 ms.
+      Forced `adb disconnect`: no auto-reconnect, and the TLS **port changed (33465 → 33215)**; mDNS rediscovery
+      in `scripts/lib.sh` reconnects successfully (tested).
+      **Still to test:** reconnect after TV standby/wake and after reboot (needs owner).
+
+### Security note (decision for owner, no action taken)
+
+Port 5555 legacy ADB accepts TCP connections from any device on the LAN. Connections still require
+on-screen RSA approval, but it widens exposure. Option later: turn off when not developing
+(Developer options → debugging toggle), or check whether a separate "ADB over network" toggle exists.
 
 ## Phase 1 — Read-only system audit
 

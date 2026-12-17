@@ -9,6 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DEVICE_FILE=.device   # git-ignored
+. scripts/lib.sh
 
 cmd=${1:-reconnect}
 case "$cmd" in
@@ -18,20 +19,24 @@ case "$cmd" in
     ;;
   connect)
     [[ $# -eq 2 ]] || { echo "usage: $0 connect <ip:port>"; exit 2; }
+    # If adb already auto-connected over mDNS, a second transport to the same TV shows "offline".
+    if adb devices | grep -q '_adb-tls-connect.*device'; then
+      echo "Already connected via mDNS auto-connect; saving $2 as fallback only."
+      echo "$2" > "$DEVICE_FILE"; exit 0
+    fi
     adb connect "$2"
     echo "$2" > "$DEVICE_FILE"
     ;;
   reconnect)
-    [[ -f $DEVICE_FILE ]] || { echo "No saved target. Use: $0 connect <ip:port>"; exit 1; }
-    adb connect "$(cat "$DEVICE_FILE")"
+    # After pairing, adb usually auto-connects via mDNS; fall back to the saved ip:port.
+    void_select_device && echo "connected: $(adb get-state)"
     ;;
   discover)
     adb mdns check
     adb mdns services
     ;;
   check)
-    target=$(cat "$DEVICE_FILE" 2>/dev/null || true)
-    export ANDROID_SERIAL=${ANDROID_SERIAL:-$target}
+    void_select_device
     echo "state:   $(adb get-state 2>&1)"
     for p in ro.product.manufacturer ro.product.brand ro.product.model ro.product.device \
              ro.build.version.release ro.build.version.sdk ro.build.characteristics; do

@@ -4,7 +4,7 @@ Every change made to the TV is listed here **before** it is executed, with its e
 
 ## Current state
 
-No modifications have been made to the television. Only debugging settings will change in Phase 0.
+Only debugging settings have been changed (by the owner, Phase 0). No packages or system settings modified.
 
 ## Phase 0 changes (user-made, via TV settings)
 
