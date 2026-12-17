@@ -33,16 +33,19 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
 
 ## Phase 1 — Read-only system audit
 
-- [ ] Run `scripts/audit.sh`
-- [ ] `docs/hardware-audit.md`
-- [ ] `docs/system-audit.md`
-- [ ] Package inventory (raw, for Phase 3)
+- [x] Run `scripts/audit.sh` (2026-12-17, 41 read-only commands, raw in `reports/raw/20261217-131121/`).
+- [x] `docs/hardware-audit.md` — MT9221-Lite, 4×A55 32-bit OS, Mali-G31, 932 MiB, low_ram, UI at 720p.
+- [x] `docs/system-audit.md` — HOME role = launcherx (priority 2), 153 pkgs (146 sys / 7 user / 0 disabled).
+- [x] Package inventory captured (raw); per-package classification is Phase 3.
+- [ ] Explain unknown TCL services (`ttvs`, `waterfall.overseas`, `logkit`, `suspension`) — Phase 3.
 
 ## Phase 2 — Performance baseline
 
-- [ ] `scripts/benchmark.sh`
-- [ ] `docs/performance-baseline.md`
+- [x] `scripts/benchmark.sh idle` (passive) — run 1: CPU 6.35%, MemAvailable 316 MiB, launcherx 51 + 47.5 MiB PSS.
+- [~] `docs/performance-baseline.md` — passive part done.
+- [ ] Home-screen idle, frame jank, app cold/warm launch, return-home, app-switch retention (needs owner OK: sends input).
+- [ ] Cold boot + wake-from-standby timing; ADB reconnection after both (needs owner).
 
 ## Phase-end
 
-- [ ] `HANDOFF.md` for GPT review
+- [x] `HANDOFF.md` #1 for GPT review (2026-12-17).
