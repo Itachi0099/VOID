@@ -14,6 +14,11 @@ Only debugging settings have been changed (by the owner, Phase 0). No packages o
 | Debugging enabled (USB/Wireless/network) | Developer options → turn off the debugging toggle; "Revoke USB debugging authorizations" removes the Mac's key. |
 | Mac paired/authorized | Revoke authorizations as above. On the Mac: `adb disconnect`; `~/.android/adbkey*` is the Mac's identity. |
 
+## Operational notes
+
+- **After every reboot, Wireless debugging is off.** Re-enable: Settings → System → Developer options → Wireless
+  debugging → on. Pairing is kept. Then read IP:port on that screen and run `scripts/connect.sh connect <ip:port>`.
+
 ## General emergency procedures
 
 - **A disabled package broke something:** `adb shell pm enable <package>` (works for packages disabled with `pm disable-user`).

@@ -45,6 +45,9 @@ Active run (owner-approved, 2026-12-17): home-screen idle CPU 8.85%, launcherx 7
 home D-pad frame time p50/p90/p99 = 21/28/34 ms (below 60 fps); cold launch medians YouTube 1810, Spotify 2038,
 Netflix 1775, Prime 2680 ms; warm 485/317/259/158 ms; **return-to-home 1136 ms** although launcherx is resident;
 Spotify↔YouTube switching retained both apps 8/8, relaunch ~1.1 s, MemAvailable 179–223 MiB.
+Standby/wake (short, n=1): screen off 0.75 s after Power, home resumed 0.73 s after wake, ADB back on same port
+in ~3.6 s, all apps/BT/Wi-Fi retained. Reboot (n=1): shutdown 8.6 s, first home frame 49 s, BOOT_COMPLETED 74 s,
+TCL delayed boot work at 280 s. Post-reboot app launch check: 6/6 OK.
 Full tables: `docs/performance-baseline.md`.
 
 ## 7. Risks discovered
@@ -59,6 +62,10 @@ Full tables: `docs/performance-baseline.md`.
 6. Unexplained secondary user `10 (new_user)` exists.
 
 ## 8. Unexpected findings
+
+- Wireless debugging is reset to off at every boot; afterwards the mDNS connect service isn't advertised until a manual connect.
+- Spotify auto-starts at boot; TCL sends a private `DELAY_BOOT_COMPLETED` ~4.7 min after boot (deferred vendor work).
+- launcherx raises an account re-verification activity ~2.7 min after boot.
 
 - Return-to-home takes ~1.1 s even with launcherx resident (HOT) — slower than a warm YouTube launch.
 - Stock home screen frame p50 21 ms: navigation is below 60 fps even though "janky frames" reads <1%.

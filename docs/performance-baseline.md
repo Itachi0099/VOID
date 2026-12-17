@@ -71,11 +71,56 @@ likely launcherx re-binding rows/content on resume. Key comparison target for VO
 Relaunching while the other app is resident is 3–4× slower than a warm launch from the home screen (memory pressure;
 the outgoing app must be paused/trimmed). Retention with **Spotify actively playing** was not tested.
 
+## Run 3 — standby/wake and one controlled reboot (owner present, 2026-12-17 13:41–13:58)
+
+Tools: `scripts/powerwatch.sh` (passive, 1 s ADB/TCP monitor) + on-device `logcat -b events` timestamps (authoritative).
+Standby on this firmware is MStar suspend-to-RAM (`ro.vendor.mstar.str.enable=user_mode`).
+
+### Standby → wake (n=1, short standby)
+
+| Event | Time | Δ | Type |
+|---|---|---|---|
+| Ambient mode (`dreamx`) started on its own (idle) | 13:42:22.7 | — | M |
+| Power key (standby) | 13:43:01.79 | — | M |
+| Screen off (`screen_toggled 0`) | 13:43:02.54 | **0.75 s** | M |
+| Power key (wake) | 13:43:24.38 | 22.6 s wall, ~13 s actually suspended (uptimeMillis gap) | M |
+| Screen on (`screen_toggled 1`) | 13:43:24.41 | **0.02 s** | M |
+| launcherx `HomeActivity` resumed | 13:43:25.12 | **0.73 s** | M |
+| Picture visible to owner | — | ~3 s (panel/backlight) | O |
+| ADB reachable from Mac | ~13:43:28 | ~3.6 s, **same TLS port, no action needed** | M |
+
+After wake: Wi-Fi enabled; Bluetooth service restarted by the system (new pid) and BT remote `BT_RC833A` reconnected;
+Spotify, launcherx, Cast (`mediashell`), Assistant and remote service all retained; MemAvailable 277 MiB (282 before).
+**Limitation:** only ~13 s of real suspend. Longer standby (minutes–hours) may behave differently (Wi-Fi/ADB drop).
+
+### Reboot (`adb reboot`, n=1)
+
+| Milestone | Wall time | From command | Type |
+|---|---|---|---|
+| `adb reboot` | 13:45:51.98 | 0 | M |
+| Kernel start (now − `/proc/uptime`) | 13:46:00.53 | **8.6 s** (shutdown) | M |
+| Boot animation start (`sys.bootanim.anim_1`) | 13:46:13.18 | 21.2 s | M |
+| Boot animation end ≈ first home frame | 13:46:41.03 | **49.1 s** | M |
+| `BOOT_COMPLETED` broadcast | 13:47:06.34 | **74.4 s** (65.8 s after kernel start) | M |
+| TCL deferred boot work (`tcl.sys.intent.action.DELAY_BOOT_COMPLETED`) | 13:50:31.66 | 279.7 s | M |
+
+Post-boot: MemAvailable 331 MiB, zram already holding ~285 MiB; launcherx PSS 62 MiB (+35 MiB swapped);
+**Spotify auto-starts at boot** (via its BOOT_COMPLETED receiver); launcherx started an account re-verification activity
+(`ACTIVE_ACCOUNT_REAUTH`) at +2.7 min and a profile chooser at +9 min.
+
+**ADB after reboot:** Wireless debugging was **turned off by the system** (Android resets `adb_wifi_enabled` at boot);
+owner re-enabled it. Pairing persisted (no code needed). New TLS port, and the TV did **not** advertise
+`_adb-tls-connect` over mDNS until the port was entered manually — after that, mDNS advertising resumed. Port 5555 closed after reboot.
+
+Functional check after reboot (launched via `am start`, 9 s each): YouTube, Spotify, Netflix, Prime Video, Play Store,
+Settings → all reached their main activity, process alive, 0 crash-buffer entries. Wi-Fi on, Bluetooth on, BT remote +
+IR receiver + TV keypad registered. **Not verified:** actual video/DRM playback, voice search, HDMI-CEC.
+
 ## Not yet measured
 
 | Metric | Planned method | Why pending |
 |---|---|---|
+| Long standby (≥ 10 min) → wake, ADB behaviour | `powerwatch.sh` + owner | needs time |
+| Playback check (Netflix/YouTube DRM, voice search) | owner watches 10 s each | needs owner |
 | Retention while Spotify is playing | `switch` with playback started | needs owner to start music |
 | Remote responsiveness | `getevent` timestamps vs. frame present — or manual stopwatch | needs physical remote |
-| Cold boot to interactive | `adb reboot` + poll `sys.boot_completed` + launcher displayed | reboot needs approval |
-| Wake from standby | owner presses Power; `dumpsys power` timestamps | physical action |

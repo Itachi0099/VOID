@@ -20,10 +20,12 @@ Last verified device state: **unmodified** apart from owner-enabled Developer Op
       Android 14 / API 34, build UKN2.241110.001 / AU13, SoC MediaTek MT9221-Lite (mt5867, "t56"), Mali GPU,
       `ro.config.low_ram=true`.
 - [x] Verify read-only shell access: `id -u` = 2000 (shell user, not root).
-- [~] Stability (measured 2026-12-17): 15/15 `adb shell echo` over 30 s, latency min 44 / median 61 / max 74 ms.
+- [x] Stability (measured 2026-12-17): 15/15 `adb shell echo` over 30 s, latency min 44 / median 61 / max 74 ms.
       Forced `adb disconnect`: no auto-reconnect, and the TLS **port changed (33465 → 33215)**; mDNS rediscovery
       in `scripts/lib.sh` reconnects successfully (tested).
-      **Still to test:** reconnect after TV standby/wake and after reboot (needs owner).
+      Standby/wake (2026-12-17): ADB auto-recovered on the same port in ~3.6 s.
+      Reboot: Wireless debugging is **reset to off at boot**; after owner re-enables it, the new port must be read
+      from the TV screen (mDNS connect service not advertised until a manual connect). Pairing persists.
 
 ### Security note (decision for owner, no action taken)
 
@@ -46,7 +48,11 @@ on-screen RSA approval, but it widens exposure. Option later: turn off when not 
       frame p50/p90 21/28 ms; cold launch YT 1810 / Spotify 2038 / Netflix 1775 / Prime 2680 ms;
       warm 485 / 317 / 259 / 158 ms; return-home 1136 ms; Spotify↔YouTube both retained 8/8.
 - [ ] Retention test with Spotify actively playing (needs owner).
-- [ ] Cold boot + wake-from-standby timing; ADB reconnection after both (needs owner).
+- [x] Standby/wake (short, ~13 s suspend): screen off 0.75 s, screen on 0.02 s, home resumed 0.73 s, ADB back ~3.6 s.
+- [x] Reboot: shutdown 8.6 s, first home frame 49.1 s, BOOT_COMPLETED 74.4 s, TCL delayed boot work 280 s after command.
+- [x] Post-reboot function check: 6 key apps launch, no crashes; Wi-Fi, BT, remotes OK.
+- [ ] Owner: playback/DRM spot-check (Netflix, YouTube), voice search, HDMI-CEC.
+- [ ] Long standby (≥10 min) wake test.
 
 ## Phase-end
 
