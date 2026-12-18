@@ -4,6 +4,8 @@
 
 A lightweight launcher for the apps you use and the music you leave on.
 
+[![Download Standard APK](docs/preview/download-standard.svg)](https://github.com/Itachi0099/VOID/releases/download/v1.0.0/VOID-1.0.0-Standard.apk) &nbsp; [![Download Music APK](docs/preview/download-music.svg)](https://github.com/Itachi0099/VOID/releases/download/v1.0.0/VOID-1.0.0-Music.apk)
+
 ![Now Playing with synthetic album art and a matching gradient](docs/preview/playing.png)
 
 **v1.0.0** · [Editions](#editions) · [Installation](#installation) · [Known limitations](#known-limitations) · [Measurements](#measurements) · [Changelog](CHANGELOG.md)
