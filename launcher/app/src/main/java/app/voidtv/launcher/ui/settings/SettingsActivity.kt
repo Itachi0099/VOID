@@ -1,5 +1,6 @@
 package app.voidtv.launcher.ui.settings
 
+import app.voidtv.launcher.platform.remote.VoidRemoteService
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -299,7 +300,15 @@ class SettingsActivity : Activity() {
             Row("remote_${key.name.lowercase()}", getString(remoteKeyName(key)), value) {
                 update { it.copy(remote = it.remote.with(key, ColorKeyShortcuts.next(it.remote.actionFor(key), BuildConfig.MUSIC))) }
             }
-        }
+        } + listOfNotNull(
+            // Music edition: optional global red button (accessibility service the owner turns on; VOID never does).
+            if (!BuildConfig.MUSIC) null else Row(
+                "remote_global", getString(R.string.remote_global),
+                getString(if (VoidRemoteService.enabled(this)) R.string.remote_global_on else R.string.remote_global_off),
+            ) {
+                Platform.start(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            },
+        )
     }
 
     private fun remoteKeyName(k: ColorKey) = when (k) {

@@ -140,4 +140,7 @@
     <string name="remote_toast_not_in_edition">Now Playing is not in this edition</string>
     <string name="remote_toast_nothing_playing">Nothing playing</string>
     <string name="remote_toast_no_spotify">Spotify is not installed</string>
+    <string name="remote_global">Red button in other apps</string>
+    <string name="remote_global_on">On · turn off in Accessibility settings</string>
+    <string name="remote_global_off">Off · turn on in Accessibility settings</string>
 </resources>
