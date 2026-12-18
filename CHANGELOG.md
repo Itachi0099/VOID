@@ -1,4 +1,43 @@
-# CHANGELOG
+# Changelog
+
+## v0.8.0 · Atmosphere and Now Playing
+
+**Release draft · 18 December 2026 · development builds only**
+
+Open the music note on VOID Home to see the current Spotify track. Now Playing pairs the cover with a gradient sampled from the artwork, a dot-matrix clock and a progress bar. The remote reveals the controls Spotify makes available. Back returns to the dock.
+
+Music shares one session reader across the player and lighting. Missing artwork falls back to a monogram. If playback transfers away, the screen stays open with a “Nothing playing” message. Standard keeps the standalone launcher and Cinema Mode without a notification listener.
+
+### Revision history
+
+| Local revision | Scope |
+| --- | --- |
+| `c2bbd8a` · v0.8.0 tag | Atmosphere, immersive Now Playing and shared playback. The checkpoint passed 378 tests. |
+| `2cb183f` · Music r2 | STAGE widens and brightens the light around Now Playing. Home keeps its existing profile. |
+| `b05128e` · r3 fix | Pausing freezes the glow and stops drift. Standard ignores stale notification access after an edition switch. |
+| `ca38475` | Records the Music r3 installation on the physical TV. Documentation only. |
+
+The existing tag excludes both refinements. The final release revision remains open. See [TV measurements](README.md#measurements) for r2 and the pending r3 check.
+
+## v0.7.1 · Spotify integration
+
+Standard and Music share one app ID. Music can use Android notification access to read Spotify’s active media session and derive Aura colours locally. A follow-up corrected artwork detection on the TV.
+
+## v0.7.0 · Aura
+
+Added on-screen edge lighting with Aura, Wave and Minimal styles, sample palettes, a preview and reduced motion. Live Spotify support arrived in the next milestone.
+
+## v0.6.0 · Standalone launcher
+
+Added Cinema Mode, quiet colour artwork, configurable dock layout and transparent, soft or solid tiles. Limited drawer prewarming to the first screen.
+
+## v0.5.1 · Standalone cleanup
+
+Removed the experimental Home alias and accessibility service. Added a disk cache for rendered artwork.
+
+## v0.5.0 · Home experiment
+
+Tested optional Home-button handling on the emulator. The experiment ended in v0.5.1.
 
 ## v0.4.0 — 2026-12-17 (`8d0b3cc`; installed on TV)
 - Default library: YouTube, Spotify, Netflix, Prime Video, JioHotstar, Play Store; other apps hidden in VOID only
@@ -41,7 +80,7 @@
 - Manifest: zero permissions, one activity, no HOME category, backup disabled.
 - Tests: 31 JVM unit tests, 5 instrumented D-pad navigation tests (emulator). Lint: no issues.
 
-## Unreleased
+## Early development tooling
 - Phase 3A: read-only package evidence (`scripts/pkg_evidence.py`, `docs/package-analysis.md`).
 - Standby/wake + reboot timing (`scripts/powerwatch.sh`).
 - Active baseline: home idle, D-pad frame stats, app launch, return-home, switching (`benchmark.sh` modes).

@@ -1,24 +1,20 @@
-# ROADMAP
+# Roadmap
 
-| Phase | Goal | Device changes? | Status |
-|---|---|---|---|
-| 0 | Mac tooling + Wi-Fi ADB connection | Debugging settings only (by owner) | done |
-| 1 | Read-only hardware/OS/memory/package audit | No | done |
-| 2 | Repeatable performance baseline | No | done (long standby, playback retention pending) |
-| 3A | Read-only package evidence + draft classification | No | done |
-| 3B | Debloat | — | **deferred indefinitely** (owner, Phase 4A/5A brief) |
-| 4A | HOME feasibility (read-only) | No | done — `docs/launcher-feasibility.md` |
-| 5A | VOID v0.1.0 + v0.2.0 built and verified locally/emulator | No | done |
-| 5B | Install VOID as an ordinary app, measure on the TV | Install of our APK only — **needs approval** | next |
-| 5C | HOME-candidate build, chooser test, recovery drills | Yes — **separate approval** | later |
+The [changelog](CHANGELOG.md) tracks completed milestones. The next decision is which commit to ship. The existing local v0.8.0 tag predates two changes tested on the TV.
 
-## Ideas for later (not implemented, each opt-in, each needs its own performance check)
+## Before release
 
-- Ambient / screensaver mode with a large dot-matrix clock (uses the system DreamService. No continuous rendering in VOID).
-- Spotify / media "now playing" line using MediaSession (needs notification-listener access, so ask first).
-- Weather in the date line (needs network, which conflicts with the zero-network principle. Opt-in only).
-- Input switching per HDMI port (needs a verified intent per port; see feasibility §4).
-- Per-app custom monochrome artwork overrides for logos the automatic mask handles poorly.
-- Dock pages / second row; folders.
-- Remote quick actions (sleep timer, picture mode) via intents to TV Settings, if they exist on this firmware.
-- Localization of VOID's own strings.
+- [ ] Repeat the 60-second paused and playing windows on Music r3. Record frames, process CPU and PSS with the same TV settings as r2.
+- [ ] Verify loss and restoration of notification access on physical hardware. Check that leaving Now Playing always restores normal sleep behaviour.
+- [ ] Confirm the source revision and release identifier. Preserve the existing tag.
+- [ ] Run both editions’ unit, emulator and lint checks on the selected revision. Verify signing, package contents and final file sizes before publishing downloads.
+
+## Rendering work to evaluate
+
+- Coordinate the progress timer with Aura so that independent invalidations do not raise the combined frame rate.
+- Measure longer playback with hidden controls before deciding whether to slow the lighting. Keep reduced motion static.
+- Keep Canvas as the default unless a controlled TV comparison supports changing it.
+
+## Scope
+
+VOID stays a standalone launcher. System Home replacement, remote remapping, automatic startup and external LED control are outside this milestone.
