@@ -3,7 +3,7 @@
 Benchmark method, history across versions, findings and targets. Labels: **M** = measured by script · **O** = manual observation ·
 **E** = estimate · **emulator** = measured on the Android TV 14 emulator (relative checks only, not TV timings).
 
-## v1.0.0 candidate on the physical TV
+## v1.0.0 on the physical TV
 
 Music on a TCL 43S5K, Android TV 14. Two 60-second Now Playing samples produced 906 and 908 frames (15.1 fps), using 869 and 882 process ticks, about 14.5% of one CPU core. Now Playing PSS ranged from 24.1 to 30.1 MiB. Pausing yielded one frame and three ticks. With Spotify in front VOID recorded zero frames and zero ticks. Playback kept the screen awake for ten minutes.
 

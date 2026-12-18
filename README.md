@@ -6,7 +6,7 @@ A lightweight launcher for the apps you use and the music you leave on.
 
 ![Now Playing with synthetic album art and a matching gradient](docs/preview/playing.png)
 
-**v1.0.0 release candidate** · [Editions](#editions) · [Installation](#installation) · [Measurements](#measurements) · [Changelog](CHANGELOG.md)
+**v1.0.0** · [Editions](#editions) · [Installation](#installation) · [Known limitations](#known-limitations) · [Measurements](#measurements) · [Changelog](CHANGELOG.md)
 
 VOID opens from the TV’s apps row. Google TV remains the system Home. Choose Standard for the launcher or Music for Spotify integration.
 
@@ -42,6 +42,7 @@ Emulator captures from v0.6.0 (Home and drawer), v0.7.0 (Aura) and v0.8.0 (Cinem
 
 | | Standard | Music |
 | --- | --- | --- |
+| Signed APK | `VOID-1.0.0-Standard.apk` | `VOID-1.0.0-Music.apk` |
 | Dock, drawer, Cinema and palette previews | Yes | Yes |
 | Spotify colours and Now Playing | No | With access |
 | Notification listener | Absent | Optional system grant |
@@ -55,16 +56,11 @@ Neither edition requests internet access or includes ads or analytics. Standard 
 
 VOID runs as a standalone app. Android and the system Home button stay in place. VOID needs no root access. Colour shortcuts work inside VOID. Music can also use Red in other apps if you opt in.
 
-The milestone targets Android TV 8.0 or newer (API 26+). Physical testing used a TCL 43S5K running Android TV 14. Other firmware may expose different notification access settings.
+**Requirements** · Android TV 8.0 or newer (API 26+). Tested on a TCL 43S5K running Android TV 14.
 
-Use JDK 17, Android SDK Platform 35 and a connected development TV or emulator. Set `JAVA_HOME` and `ANDROID_HOME`. On macOS with Homebrew and the default SDK location, run `. scripts/env.sh` from the repository root. Choose **one** debug install task. If multiple devices are connected, set `ANDROID_SERIAL` to the intended target first.
-
-```sh
-cd launcher
-./gradlew installStandardDebug
-# Or, for Spotify integration
-./gradlew installMusicDebug
-```
+1. Open [GitHub Releases](https://github.com/Itachi0099/VOID/releases) and choose **one** v1.0.0 APK. Start with Standard unless you want Spotify or the optional Red shortcut in other apps.
+2. Download `SHA256SUMS.txt` from the same release. Compare the matching entry with the SHA-256 of your file. For example, on macOS run `shasum -a 256 VOID-1.0.0-Standard.apk`. On Linux use `sha256sum`. Stop if the values differ.
+3. Transfer the APK to the TV and open it in a file manager. If prompted, allow that app to install unknown apps for this installation, then turn the setting off again.
 
 Open VOID from the TV’s apps list. Both editions use `app.voidtv.launcher` and share one install slot. Android requires matching signatures for an in-place update. Uninstalling clears preferences. To leave VOID, press Home. To remove it, use Android Settings → Apps → VOID → Uninstall.
 
@@ -94,13 +90,20 @@ In Music, open **Settings → Remote buttons → Red button in other apps**. Rea
 
 Android lets the service filter key events. VOID handles only Red, passes through other keys and cannot retrieve window contents. **Holding a volume button may stop repeating** on some TVs. Turn off VOID’s service in Android Accessibility settings to stop filtering. Assigning Red to Off disables the shortcut but leaves the service running.
 
+## Known limitations
+
+- **Navigation during Spotify playback.** D-pad movement can stutter under load. The tested TV exceeded the 3% target for slow frames while Spotify was playing. Pausing playback improved responsiveness in testing.
+- **Volume keys in Music.** If holding Volume Up or Down stops repeating, disable the optional Red service in Android Accessibility settings. In-app colour buttons still work.
+- **After a force stop.** The tested TV disabled the Red service when VOID was force-stopped. If you still want it, re-enable it manually. Red behaviour after Android recreates the process or notification access is revoked remains unverified.
+- **Updates.** Both editions use version code 13. Android blocks an in-place downgrade from the separate recovery build with version code 14. See [recovery guidance](docs/RECOVERY.md) before uninstalling.
+
 ## Measurements
 
 On a TCL 43S5K running Android TV 14 with 932 MiB of kernel-visible RAM, Music averaged **15.1 fps** during Now Playing. PSS ranged from 24.1 to 30.1 MiB. In separate 60-second windows, VOID drew one frame while paused and zero frames with Spotify in front.
 
 D-pad navigation missed the 3% jank target during Spotify playback. With the Red service off, 0.32% of frames were janky while paused and 5.9–17.0% during playback. See [measurements and test conditions](docs/PERFORMANCE.md).
 
-The candidate passed 321 unit tests and 150 emulator tests across both editions. Lint passed for both.
+Across the two editions, v1.0.0 passed 321 unit tests and 150 emulator tests. Lint passed for both.
 
 ## Architecture
 
@@ -109,6 +112,15 @@ Kotlin and Android Views drive the interface. The dot-matrix clock, monochrome t
 `AtmosphereController` manages Cinema and Now Playing. Only an explicitly opened, foreground Now Playing screen with access, genuine Spotify playback and moving visuals can keep the display awake. Pausing releases that request. Android manages sleep.
 
 ## Development
+
+Use JDK 17, Android SDK Platform 35 and a connected development TV or emulator. Set `JAVA_HOME` and `ANDROID_HOME`. On macOS with Homebrew and the default SDK location, run `. scripts/env.sh` from the repository root. For a development build, choose **one** debug install task. Debug and release signing keys differ, so use a separate test device or emulator. If multiple devices are connected, set `ANDROID_SERIAL` to the intended target first.
+
+```sh
+cd launcher
+./gradlew installStandardDebug
+# Or, for Spotify integration
+./gradlew installMusicDebug
+```
 
 Run these tasks from [launcher/](launcher/) to build and test both editions. Instrumented tests require an emulator or development device.
 

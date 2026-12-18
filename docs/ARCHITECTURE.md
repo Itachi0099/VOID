@@ -4,7 +4,7 @@ Single reference for VOID's structure, architectural decisions (ADRs), design to
 Labels used throughout: **measured** (command output / instrumented), **observed manually**, **estimated**,
 **documented** (Android docs / AOSP, not verified on this TV), **unverified**.
 
-## v1.0.0 candidate
+## v1.0.0
 
 Home hides its drawing layer and stops Aura while the opaque drawer covers it. AuraPacer anchors rendering to vsync. Music includes an optional Accessibility service for the Red shortcut. It filters key events only after the user enables it, ignores non-Red keys and cannot read window content. Standard declares no services.
 

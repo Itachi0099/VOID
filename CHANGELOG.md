@@ -1,13 +1,13 @@
 # Changelog
 
-## v1.0.0 · Release candidate
+## v1.0.0 · VOID for Android TV
 
 - Home stops drawing behind the opaque app drawer. Aura now schedules frames against the display refresh clock.
 - Music explains the optional Red shortcut and volume-key limitation before opening Android Accessibility settings.
 - About lists optional access. Music source reports when Spotify is missing. Failed launches log only the target component.
 - The navigation benchmark avoids force-stopping VOID while its Red service is enabled.
 
-[Candidate measurements](docs/PERFORMANCE.md) · [Remote compatibility](README.md#red-in-other-apps)
+[TV measurements](docs/PERFORMANCE.md) · [Known limitations](README.md#known-limitations)
 
 ## v0.8.1 · Frame synchronisation and remote shortcuts
 

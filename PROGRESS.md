@@ -1,6 +1,6 @@
 # Development status
 
-The v1.0.0 candidate includes drawer rendering fixes, display-synchronised Aura pacing and a compatibility screen for the optional Red shortcut in Music.
+The v1.0.0 includes drawer rendering fixes, display-synchronised Aura pacing and a compatibility screen for the optional Red shortcut in Music.
 
 ## Roadmap
 

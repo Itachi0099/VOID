@@ -10,3 +10,7 @@ VOID opens from the apps row. Android handles Home, power and standby. Leave the
 - Uninstalling clears local settings. Reinstall a trusted build and grant notification access again only if you want Music integration.
 
 [Return to installation](../README.md#installation)
+
+## Version compatibility
+
+The signed Standard and Music APKs for v1.0.0 use version code 13. If you installed the separate recovery build with version code 14, keep that build until a compatible update is available. Installing v1.0.0 over it is a downgrade. Removing the recovery build first clears VOID preferences and requires you to grant any optional access again.
