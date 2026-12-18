@@ -1,15 +1,7 @@
 # Roadmap
 
-## Navigation
+- Investigate missed navigation frames during Spotify playback. Compare matched D-pad sweeps with the same background load.
+- Check volume hold-repeat on more TVs before recommending the optional Red service broadly.
+- Automatic startup and standby integration remain outside the candidate. Google TV stays the system Home.
 
-Repeat the Home D-pad sweeps at matched load with Spotify playing and paused. Compare frame times, input latency and missed frames across builds before attributing the observed jank to the launcher.
-
-## Playback
-
-Check whether frame pacing can bring the measured 14.2 fps closer to the 15 fps setting without increasing CPU use. Preserve the static paused image and zero background rendering.
-
-## Scope
-
-The four colour shortcuts work inside VOID. System-wide shortcuts, automatic startup and standby integration are outside v0.8.1. Google TV remains the system Home.
-
-[Completed milestones](CHANGELOG.md) · [Performance data](docs/PERFORMANCE.md)
+[Changelog](CHANGELOG.md) · [Measurements](docs/PERFORMANCE.md)

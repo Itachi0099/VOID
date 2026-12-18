@@ -38,8 +38,8 @@ No Android Studio. **Always `. scripts/env.sh` first** (sets JAVA_HOME/ANDROID_H
 ## VOID launcher
 
 - Project: `launcher/` (wrapper Gradle 8.10.2, AGP 8.7.3, Kotlin 2.0.21). App ID `app.voidtv.launcher`.
-- Two editions (same app ID): `standard` (default; zero permissions, no services) and optional `music` (declares only the
-  notification-listener service for Spotify; owner must grant access on the TV; never grant it yourself on the TV).
+- Two editions (same app ID): `standard` (default; zero permissions, no services) and optional `music` (declares an optional Red key filter and a
+  notification listener for Spotify; owner must grant access on the TV; never grant it yourself on the TV).
 - Verify: `cd launcher && ./gradlew testStandardDebugUnitTest testMusicDebugUnitTest lintStandardDebug lintMusicDebug assembleStandardRelease assembleMusicRelease`;
   emulator tests: start AVD `void_tv_720p`, then `ANDROID_SERIAL=emulator-5554 ./gradlew connectedStandardDebugAndroidTest`; music: `installMusicDebug`, then (emulator only) `adb -s emulator-5554 shell cmd notification allow_listener app.voidtv.launcher/app.voidtv.launcher.platform.media.VoidNotificationListener`, then `connectedMusicDebugAndroidTest`.
 - Gradle network can time out in the sandbox. Run gradlew outside the sandbox if dependency resolution hangs.

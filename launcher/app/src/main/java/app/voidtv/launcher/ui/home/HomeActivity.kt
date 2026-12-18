@@ -222,6 +222,7 @@ class HomeActivity : Activity(), TileHost {
         // Leaving VOID (Home, another app) resets to the dock — except when an app was opened from the drawer.
         if (!launchedFromDrawer) {
             if (menu.isOpen) menu.close()
+            uncoverHome()
             drawer.closeNow()
             homeContent.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
             homeContent.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
@@ -238,7 +239,7 @@ class HomeActivity : Activity(), TileHost {
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
             if (menu.isOpen) menu.close()
             endMove()
-            if (drawer.isOpen) drawer.close { focusDock(0) } else focusDock(0)
+            if (drawer.isOpen) closeDrawer { focusDock(0) } else focusDock(0)
         }
     }
 
@@ -256,6 +257,7 @@ class HomeActivity : Activity(), TileHost {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(coverHome)
         atmosphere.onDestroy()
         app.apps.removeListener(packageListener)
         super.onDestroy()
@@ -475,7 +477,7 @@ class HomeActivity : Activity(), TileHost {
         (atmosphere.activeScene as? CinemaScene)?.wake()
         if (menu.isOpen) menu.close()
         endMove()
-        if (drawer.isOpen) drawer.close { focusDock(dockFocus) }
+        if (drawer.isOpen) closeDrawer { focusDock(dockFocus) }
         else if (!isInDock(currentFocus)) focusDock(dockFocus)
     }
 
@@ -485,6 +487,7 @@ class HomeActivity : Activity(), TileHost {
         if (menu.isOpen) menu.close()
         endMove()
         if (drawer.isOpen) {
+            uncoverHome()
             drawer.closeNow()
             homeContent.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
             homeContent.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
@@ -497,7 +500,7 @@ class HomeActivity : Activity(), TileHost {
         when {
             menu.isOpen -> menu.close()
             moving != null -> endMove()
-            drawer.isOpen -> drawer.close { focusDock(dockFocus) }
+            drawer.isOpen -> closeDrawer { focusDock(dockFocus) }
             isHomeMode -> focusDock(dockFocus) // as HOME, BACK never leaves the launcher
             else -> finish()                   // standalone: return safely to the stock launcher
         }
@@ -505,6 +508,26 @@ class HomeActivity : Activity(), TileHost {
 
     private fun openDrawer(focusIndex: Int) {
         drawer.open(drawerItems(), focusIndex)
+        // Once the opaque drawer has faded in, stop drawing what it hides (Aura frames, the home layer underneath).
+        handler.removeCallbacks(coverHome)
+        handler.postDelayed(coverHome, motion.drawerMs + COVER_SLACK_MS)
+    }
+
+    private fun closeDrawer(onClosed: () -> Unit) {
+        uncoverHome() // before the fade-out, so the home screen (and its Aura) is live as it is revealed
+        drawer.close(onClosed)
+    }
+
+    private val coverHome = Runnable {
+        if (!drawer.isOpen || isFinishing) return@Runnable
+        aura.setCovered(true)
+        homeContent.visibility = View.INVISIBLE
+    }
+
+    private fun uncoverHome() {
+        handler.removeCallbacks(coverHome)
+        homeContent.visibility = View.VISIBLE
+        aura.setCovered(false)
     }
 
     // ------------------------------------------------------------------------------ reorder
@@ -613,5 +636,7 @@ class HomeActivity : Activity(), TileHost {
         const val STATE_DRAWER_OPEN = "drawer_open"
         const val STATE_DRAWER_FOCUS = "drawer_focus"
         const val DRAWER_PREWARM_ROWS = 2
+        /** Margin after the drawer's fade-in before the covered home layer stops drawing. */
+        const val COVER_SLACK_MS = 50L
     }
 }

@@ -6,7 +6,7 @@ A lightweight launcher for the apps you use and the music you leave on.
 
 ![Now Playing with synthetic album art and a matching gradient](docs/preview/playing.png)
 
-**v0.8.1** · [Editions](#editions) · [Installation](#installation) · [Measurements](#measurements) · [Changelog](CHANGELOG.md)
+**v1.0.0 release candidate** · [Editions](#editions) · [Installation](#installation) · [Measurements](#measurements) · [Changelog](CHANGELOG.md)
 
 VOID opens from the TV’s apps row. Google TV remains the system Home. Choose Standard for the launcher or Music for Spotify integration.
 
@@ -45,7 +45,7 @@ Emulator captures from v0.6.0 (Home and drawer), v0.7.0 (Aura) and v0.8.0 (Cinem
 | Dock, drawer, Cinema and palette previews | Yes | Yes |
 | Spotify colours and Now Playing | No | With access |
 | Notification listener | Absent | Optional system grant |
-| Unsigned APK at the v0.8.1 checkpoint | 205,078 bytes | 231,046 bytes |
+| Optional Red shortcut outside VOID | No | With Accessibility access |
 
 ### Privacy and permissions
 
@@ -53,7 +53,7 @@ Neither edition requests internet access or includes ads or analytics. Standard 
 
 ## Installation
 
-VOID runs as a standalone app. Android and the system Home button stay in place. VOID needs no root access. Colour shortcuts apply only while VOID is in front.
+VOID runs as a standalone app. Android and the system Home button stay in place. VOID needs no root access. Colour shortcuts work inside VOID. Music can also use Red in other apps if you opt in.
 
 The milestone targets Android TV 8.0 or newer (API 26+). Physical testing used a TCL 43S5K running Android TV 14. Other firmware may expose different notification access settings.
 
@@ -88,15 +88,19 @@ Open **Settings → Remote buttons** to change any assignment or turn it off. A 
 | --- | --- | --- | --- |
 | VOID Home | Spotify | Now Playing when available in Music | Cinema Mode |
 
+### Red in other apps
+
+In Music, open **Settings → Remote buttons → Red button in other apps**. Read the [compatibility screen](docs/screenshots/v1.0.0/after-global-red-step.png) before deciding whether to enable the service in Android Accessibility settings. This grant is separate from Spotify access.
+
+Android lets the service filter key events. VOID handles only Red, passes through other keys and cannot retrieve window contents. **Holding a volume button may stop repeating** on some TVs. Turn off VOID’s service in Android Accessibility settings to stop filtering. Assigning Red to Off disables the shortcut but leaves the service running.
+
 ## Measurements
 
-On a TCL 43S5K running Android TV 14 with 932 MiB of kernel-visible RAM, Music v0.8.1 sustained **14.2 fps** in two 60-second Now Playing samples. Animated memory use was **19.6–27.4 MiB PSS**.
+On a TCL 43S5K running Android TV 14 with 932 MiB of kernel-visible RAM, Music averaged **15.1 fps** during Now Playing. PSS ranged from 24.1 to 30.1 MiB. In separate 60-second windows, VOID drew one frame while paused and zero frames with Spotify in front.
 
-Progress and motion now update with Aura. At the 15 fps setting, VOID averaged 794 CPU ticks per minute of animated playback, **22% fewer** than the 1,018 recorded with v0.8.0 r2. Paused playback drew one frame. With Spotify in front, VOID drew zero frames in 60 seconds.
+D-pad navigation missed the 3% jank target during Spotify playback. With the Red service off, 0.32% of frames were janky while paused and 5.9–17.0% during playback. See [measurements and test conditions](docs/PERFORMANCE.md).
 
-Now Playing completed **25 minutes** without input, sleep or a crash. Home navigation still needs investigation. The D-pad test reported 14.6% janky frames under load. See [physical results and methodology](docs/PERFORMANCE.md).
-
-The v0.8.1 checkpoint passed 311 unit tests and 139 emulator tests across both editions. Lint passed for both.
+The candidate passed 321 unit tests and 150 emulator tests across both editions. Lint passed for both.
 
 ## Architecture
 
@@ -122,6 +126,6 @@ For bug reports, include the edition, Android version, remote steps and expected
 
 ## Roadmap
 
-The [next investigation](ROADMAP.md) covers D-pad navigation under comparable system load.
+[Open issues](ROADMAP.md) include navigation under playback load and volume-key compatibility.
 
 [Changelog](CHANGELOG.md) · [Architecture and decisions](docs/ARCHITECTURE.md) · [Device recovery](docs/RECOVERY.md) · [Development progress](PROGRESS.md)

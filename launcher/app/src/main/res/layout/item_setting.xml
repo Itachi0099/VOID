@@ -24,17 +24,37 @@
         android:importantForAccessibility="no"
         android:visibility="gone" />
 
-    <TextView
-        android:id="@+id/row_title"
-        style="@style/Void.Text"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:duplicateParentState="true"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:textColor="@color/row_text"
-        android:textSize="17sp" />
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/row_title"
+            style="@style/Void.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:duplicateParentState="true"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/row_text"
+            android:textSize="17sp" />
+
+        <!-- Optional explanatory text (e.g. the red-button onboarding page); wraps, never clipped. -->
+        <TextView
+            android:id="@+id/row_detail"
+            style="@style/Void.Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:duplicateParentState="true"
+            android:lineSpacingExtra="2dp"
+            android:textColor="@color/row_value"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/row_value"

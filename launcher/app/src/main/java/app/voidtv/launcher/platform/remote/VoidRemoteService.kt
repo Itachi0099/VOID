@@ -19,7 +19,8 @@ import app.voidtv.launcher.ui.remote.RemoteKeys
  * Privacy / cost: requests key filtering only. No window content, no event types used, nothing logged or stored, no
  * network. [onKeyEvent] returns false at once for every key except KEYCODE_PROG_RED, so volume, power, voice, media and
  * navigation keys pass straight through. RED does whatever the in-app RED shortcut is set to; RED set to Off disables
- * the global button too (in-app emergency switch). Holding RED acts once.
+ * the red shortcut too (in-app emergency switch), but key filtering stays active until the owner turns the service off,
+ * so it is not claimed to fix the known volume hold-repeat limitation. Holding RED acts once.
  */
 class VoidRemoteService : AccessibilityService() {
 

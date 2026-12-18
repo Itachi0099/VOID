@@ -71,6 +71,35 @@ class AuraPreviewTest {
         }
     }
 
+    /**
+     * The opaque drawer hides the home layer: once it has faded in, Aura stops and is hidden and the home layer stops
+     * drawing; closing the drawer (Home intent) brings both back before its fade-out.
+     */
+    @Test fun drawerCoversAuraAndHomeLayerAndClosingRestoresThem() {
+        launch("Tide").use { s ->
+            assertEquals(true to true, state(s))
+            instr.sendKeyDownUpSync(KeyEvent.KEYCODE_DPAD_DOWN); settle()
+            var auraStopped = false; var auraHidden = false; var homeHidden = false; var drawerShown = false
+            s.onActivity { a ->
+                val aura = find(a.window.decorView, AuraView::class.java)
+                auraStopped = aura?.isRunning == false
+                auraHidden = aura?.visibility != View.VISIBLE
+                homeHidden = a.findViewById<View>(R.id.home_content).visibility != View.VISIBLE
+                drawerShown = a.findViewById<View>(R.id.drawer_root)?.visibility == View.VISIBLE
+            }
+            assertTrue(drawerShown); assertTrue(auraStopped); assertTrue(auraHidden); assertTrue(homeHidden)
+            s.onActivity { a ->
+                instr.callActivityOnNewIntent(a, Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME))
+                a.intent = Intent(ctx, HomeActivity::class.java) // not HOME mode again, so the scenario can finish it
+            }
+            settle()
+            var homeShown = false
+            s.onActivity { a -> homeShown = a.findViewById<View>(R.id.home_content).visibility == View.VISIBLE }
+            assertTrue(homeShown)
+            assertEquals(true to true, state(s))
+        }
+    }
+
     /** Relaunch from recents carries the original intent (with the extra): it must not start a preview. */
     @Test fun launchFromHistoryDoesNotStartAPreview() {
         launch("Tide", Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY).use { assertEquals(false to false, state(it)) }

@@ -199,8 +199,6 @@ internal class AuraRenderer(private val clock: () -> AuraClock) {
 
     companion object {
         private const val NO_TIME = Long.MIN_VALUE
-        /** Post a little early so the callback lands on the vsync at (not after) the frame interval. */
-        const val VSYNC_SLOP_MS = 4L
         private const val AURA_PERIOD_MS = 9_000L
         private const val WAVE_PERIOD_MS = 32_000L
         private const val MINIMAL_PERIOD_MS = 14_000L
@@ -220,7 +218,5 @@ internal class AuraRenderer(private val clock: () -> AuraClock) {
         private const val STAGE_GLOW_FLOOR = 0.8f
         /** Shorter than Home's 5 so up to 4 glows on the deeper band never overlap each other. */
         const val STAGE_BLOB_STRETCH = 4f
-
-        fun frameDelayMs(fps: Int): Long = (AuraMath.frameIntervalMs(fps) - VSYNC_SLOP_MS).coerceAtLeast(0L)
     }
 }

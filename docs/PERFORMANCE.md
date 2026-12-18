@@ -3,6 +3,25 @@
 Benchmark method, history across versions, findings and targets. Labels: **M** = measured by script · **O** = manual observation ·
 **E** = estimate · **emulator** = measured on the Android TV 14 emulator (relative checks only, not TV timings).
 
+## v1.0.0 candidate on the physical TV
+
+Music on a TCL 43S5K, Android TV 14. Two 60-second Now Playing samples produced 906 and 908 frames (15.1 fps), using 869 and 882 process ticks, about 14.5% of one CPU core. Now Playing PSS ranged from 24.1 to 30.1 MiB. Pausing yielded one frame and three ticks. With Spotify in front VOID recorded zero frames and zero ticks. Playback kept the screen awake for ten minutes.
+
+### D-pad sweeps
+
+| Spotify state | Red service | Janky frames |
+| --- | --- | --- |
+| Paused | Off | 0.32% |
+| Playing | Off | 17.0%, 5.9% |
+| Playing | On | 17.8%, 8.4% |
+| Playing, Aura disabled | On | 14.3%, 14.7% |
+
+Playback exceeded the 3% navigation target across configurations. The results vary between runs and do not isolate a single cause.
+
+### Emulator checks
+
+In a 15-second idle drawer test, suppressing the covered Home layer reduced frame count from 190 to zero. Synchronising Aura to display refresh brought animation from roughly 12.5 to 15 fps on the emulator.
+
 ## v0.8.1 on the physical TV
 
 TCL 43S5K, Android TV 14, 932 MiB kernel-visible RAM. Music edition, 15 fps Aura setting. Each row covers a separate 60-second window measured with `scripts/tv-window.sh`. Ticks measure VOID process CPU time. PSS apportions shared memory.

@@ -38,6 +38,20 @@ class AuraController(private val root: ViewGroup, private val previewLabel: Text
 
     val isPreviewing: Boolean get() = previewName != null
 
+    /**
+     * True while an opaque full-screen layer (the app drawer) covers the home screen. Aura then stops and is hidden:
+     * every Aura frame would otherwise make the window redraw the whole covered scene for nothing. Nothing is released
+     * (shaders, provider), so uncovering resumes at once.
+     */
+    var covered = false
+        private set
+
+    fun setCovered(value: Boolean) {
+        if (covered == value) return
+        covered = value
+        update(animatePalette = false)
+    }
+
     fun apply(s: VoidSettings, globalReducedMotion: Boolean) {
         settings = s.copy(auraReducedMotion = s.auraReducedMotion || globalReducedMotion)
         if (!s.aura) {
@@ -104,6 +118,10 @@ class AuraController(private val root: ViewGroup, private val previewLabel: Text
             // stop() freezes the last frame: hide it as well.
             surface?.let { it.stop(); (it as View).visibility = View.INVISIBLE }
             if (!settings.aura && previewName == null) releaseSurface()
+            return
+        }
+        if (covered) {
+            surface?.let { it.stop(); (it as View).visibility = View.INVISIBLE }
             return
         }
         val s = surface ?: createSurface() ?: return

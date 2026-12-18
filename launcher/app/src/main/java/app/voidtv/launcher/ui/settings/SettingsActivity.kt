@@ -20,6 +20,7 @@ import app.voidtv.launcher.core.AppCatalog
 import app.voidtv.launcher.core.AURA_PALETTE_ALBUM
 import app.voidtv.launcher.core.ArtworkStyle
 import app.voidtv.launcher.core.aura.AuraMode
+import app.voidtv.launcher.core.media.SPOTIFY_TV
 import app.voidtv.launcher.core.CinemaDelay
 import app.voidtv.launcher.core.ClockFormat
 import app.voidtv.launcher.core.DockPosition
@@ -57,6 +58,7 @@ class SettingsActivity : Activity() {
         data object Appearance : Page()
         data object Aura : Page()
         data object Remote : Page()
+        data object GlobalRed : Page()
         data object FavouriteList : Page()
         data class FavouriteItem(val pkg: String) : Page()
         data object AddFavourite : Page()
@@ -134,6 +136,7 @@ class SettingsActivity : Activity() {
             Page.Appearance -> appearance()
             Page.Aura -> aura()
             Page.Remote -> remote()
+            Page.GlobalRed -> globalRed()
             Page.FavouriteList -> favouriteList()
             is Page.FavouriteItem -> favouriteItem(p.pkg)
             Page.AddFavourite -> addFavourite()
@@ -291,7 +294,7 @@ class SettingsActivity : Activity() {
 
     /** Remote colour buttons (v0.8.1): one row per button; OK cycles Off → VOID Home → Spotify → (Now Playing) → Cinema. */
     private fun remote(): List<Row> {
-        heading(R.string.s_remote, R.string.remote_subtitle)
+        heading(R.string.s_remote, if (BuildConfig.MUSIC) R.string.remote_subtitle_music else R.string.remote_subtitle)
         val s = prefs.settings()
         return ColorKey.entries.map { key ->
             val action = s.remote.actionFor(key)
@@ -305,9 +308,27 @@ class SettingsActivity : Activity() {
             if (!BuildConfig.MUSIC) null else Row(
                 "remote_global", getString(R.string.remote_global),
                 getString(if (VoidRemoteService.enabled(this)) R.string.remote_global_on else R.string.remote_global_off),
-            ) {
+            ) { open(Page.GlobalRed) },
+        )
+    }
+
+    /**
+     * Music edition: the compatibility step shown before Android's Accessibility settings. It explains what the global
+     * red button does, what Android will ask for (and warn about), the known volume-hold limitation and how to turn it
+     * off. Only the explicit "Open Accessibility settings" row leaves VOID; VOID never enables the service itself.
+     */
+    private fun globalRed(): List<Row> {
+        val on = VoidRemoteService.enabled(this)
+        heading(R.string.remote_global, if (on) R.string.global_red_subtitle_on else R.string.global_red_subtitle_off)
+        return listOf(
+            Row("gr_what", getString(R.string.global_red_what), detail = getString(R.string.global_red_what_detail)),
+            Row("gr_access", getString(R.string.global_red_access), detail = getString(R.string.global_red_access_detail)),
+            Row("gr_limit", getString(R.string.global_red_limit), detail = getString(R.string.global_red_limit_detail)),
+            Row("gr_off", getString(R.string.global_red_turn_off), detail = getString(R.string.global_red_turn_off_detail)),
+            Row("gr_open", getString(R.string.global_red_open)) {
                 Platform.start(this, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             },
+            Row("gr_cancel", getString(R.string.global_red_not_now)) { back() },
         )
     }
 
@@ -334,6 +355,10 @@ class SettingsActivity : Activity() {
         val label = getString(R.string.s_aura_source)
         if (!BuildConfig.MUSIC) return Row("aura_source", label, getString(R.string.aura_source_not_in_build))
         if (NotificationAccess.granted(this)) {
+            // Access alone isn't a source: without Spotify there is nothing to connect to.
+            if (packageManager.getLeanbackLaunchIntentForPackage(SPOTIFY_TV) == null) {
+                return Row("aura_source", label, getString(R.string.aura_source_no_spotify))
+            }
             val value = getString(R.string.aura_source_connected) + " · " + MediaDiagnostics.summary()
             return Row("aura_source", label, value) {
                 Toast.makeText(this, MediaDiagnostics.details(), Toast.LENGTH_LONG).show()
@@ -427,6 +452,10 @@ class SettingsActivity : Activity() {
         return listOf(
             Row("version", getString(R.string.about_version), BuildConfig.VERSION_NAME),
             Row("perm", getString(R.string.about_permissions), getString(R.string.about_permissions_value)),
+        ) + listOfNotNull(
+            // Music edition: special access the owner may grant in Android settings (not permissions VOID requests).
+            if (!BuildConfig.MUSIC) null else Row("access", getString(R.string.about_access), getString(R.string.about_access_value)),
+        ) + listOf(
             Row("net", getString(R.string.about_network), getString(R.string.about_network_value)),
             Row("store", getString(R.string.about_storage), getString(R.string.about_storage_value)),
             Row("remove", getString(R.string.about_remove), getString(R.string.about_remove_value)),

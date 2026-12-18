@@ -4,9 +4,13 @@ Single reference for VOID's structure, architectural decisions (ADRs), design to
 Labels used throughout: **measured** (command output / instrumented), **observed manually**, **estimated**,
 **documented** (Android docs / AOSP, not verified on this TV), **unverified**.
 
+## v1.0.0 candidate
+
+Home hides its drawing layer and stops Aura while the opaque drawer covers it. AuraPacer anchors rendering to vsync. Music includes an optional Accessibility service for the Red shortcut. It filters key events only after the user enables it, ignores non-Red keys and cannot read window content. Standard declares no services.
+
 ## v0.8.1 changes
 
-The Now Playing view updates progress and drift on Aura frames during animation. Paused and reduced-motion states use a static ticker. Home, Settings and Now Playing share the foreground `RemoteKeys` dispatcher. `ColorKeyShortcuts` resolves each assignment and suppresses repeat actions. No accessibility service is included.
+The Now Playing view updates progress and drift on Aura frames during animation. Paused and reduced-motion states use a static ticker. Home, Settings and Now Playing share the foreground `RemoteKeys` dispatcher. `ColorKeyShortcuts` resolves each assignment and suppresses repeat actions. The original v0.8.1 checkpoint predates global Red.
 
 ## Contents
 1. [Architecture and components](#1-architecture-and-components)
@@ -77,7 +81,7 @@ app.voidtv.launcher
 
 ### What VOID never does
 It doesn't disable, uninstall or hide apps at the system level ("hide" is a VOID preference), change system settings,
-use accessibility services or key interception, request permissions, open network connections, or collect analytics.
+open network connections, or collect analytics.
 
 ## 2. Architectural decision records
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="remote_service_label">VOID red button</string>
-    <string name="remote_service_description">Lets the remote\'s red button open VOID from any app. VOID only looks for the red button; every other button passes straight through. Nothing is read, stored or sent. Turn off here, or set the red button to Off in VOID settings.</string>
+    <string name="remote_service_description">Lets the remote\'s red button open VOID from any app. VOID only checks for the red button; every other button passes straight through. Nothing is stored or sent. Known limitation: on some TVs, holding Volume Up or Down won\'t keep changing the volume while this is on; single presses still work. To stop it, turn this off here. Setting the red button to Off in VOID only disables the red shortcut.</string>
 </resources>

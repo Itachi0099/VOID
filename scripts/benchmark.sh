@@ -60,7 +60,13 @@ jank() {
   printf 'run\ttotal_frames\tjanky\tjanky_pct\tp50_ms\tp90_ms\tp95_ms\tp99_ms\n' > "$out"
   for ((r=1;r<=runs;r++)); do
     # VOID keeps its drawer state between visits; start every run from a fresh launch so runs are identical.
-    [ -n "${VOID_TARGET_ACTIVITY:-}" ] && adb shell am force-stop "$LAUNCHER"
+    # force-stop also makes Android drop an enabled accessibility service of that package (VOID red button);
+    # if it is enabled, close the drawer with BACK instead of force-stopping.
+    if [ -n "${VOID_TARGET_ACTIVITY:-}" ]; then
+      if [ -n "${VOID_BENCH_NO_STOP:-}" ] || adb shell settings get secure enabled_accessibility_services | grep -q "$LAUNCHER"; then
+        key KEYCODE_BACK; sleep 0.6; key KEYCODE_BACK; sleep 0.6
+      else adb shell am force-stop "$LAUNCHER"; fi
+    fi
     home; sleep 6
     adb shell dumpsys gfxinfo "$LAUNCHER" reset >/dev/null
     for row in 1 2 3; do

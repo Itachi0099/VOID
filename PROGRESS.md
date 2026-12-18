@@ -1,7 +1,7 @@
 # Development status
 
-The v0.8.1 checkpoint includes synchronised Now Playing rendering and configurable colour buttons inside VOID. The physical test covered 25 minutes of continuous playback and all four buttons.
+The v1.0.0 candidate includes drawer rendering fixes, display-synchronised Aura pacing and a compatibility screen for the optional Red shortcut in Music.
 
 ## Roadmap
 
-Investigate D-pad navigation under matched system load. See [measurements](docs/PERFORMANCE.md), [milestones](CHANGELOG.md) and [next steps](ROADMAP.md).
+Navigation under playback load and volume-key compatibility remain open. See [measurements](docs/PERFORMANCE.md) and [next steps](ROADMAP.md).

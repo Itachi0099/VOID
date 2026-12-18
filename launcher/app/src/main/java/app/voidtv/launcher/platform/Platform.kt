@@ -56,11 +56,11 @@ object Platform {
         context.startActivity(intent)
         true
     } catch (e: ActivityNotFoundException) {
-        Log.w("VOID", "cannot start $intent", e)
+        Log.w("VOID", "cannot start ${intent.component ?: intent.`package` ?: intent.action}", e)
         Toast.makeText(context, R.string.error_cannot_open, Toast.LENGTH_SHORT).show()
         false
     } catch (e: SecurityException) {
-        Log.w("VOID", "not allowed to start $intent", e)
+        Log.w("VOID", "not allowed to start ${intent.component ?: intent.`package` ?: intent.action}", e)
         Toast.makeText(context, R.string.error_cannot_open, Toast.LENGTH_SHORT).show()
         false
     }

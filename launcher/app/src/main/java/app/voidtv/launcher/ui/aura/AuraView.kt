@@ -2,6 +2,7 @@ package app.voidtv.launcher.ui.aura
 
 import android.content.Context
 import android.graphics.Canvas
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.Choreographer
 import android.view.View
@@ -20,8 +21,8 @@ import app.voidtv.launcher.core.aura.AuraSurface
  *
  * Cost model: shaders are built only on size / palette / mode change. A frame sets Paint alphas and issues at most
  * 4 paths + 4 ovals (+ the same again for ~600 ms during a palette cross-fade); it allocates nothing. Frames are
- * scheduled at the configured fps through Choreographer (not every vsync) and only while running, visible, animated
- * and intensity > 0. Stopped: no callbacks, no invalidation (the last frame stays as drawn). Hide the view or call
+ * scheduled at the configured fps through Choreographer (not every vsync), paced from vsync frame time ([AuraPacer]),
+ * and only while running, visible, animated and intensity > 0. Stopped: no callbacks, no invalidation (the last frame stays as drawn). Hide the view or call
  * [release] to remove it.
  *
  * Purely decorative: not focusable, hidden from accessibility.
@@ -41,8 +42,10 @@ class AuraView @JvmOverloads constructor(
     private var framePending = false
     private val choreographer: Choreographer by lazy { Choreographer.getInstance() }
     private var frameListener: (() -> Unit)? = null
-    private val frameCallback = Choreographer.FrameCallback {
+    private val pacer = AuraPacer()
+    private val frameCallback = Choreographer.FrameCallback { frameTimeNanos ->
         framePending = false
+        pacer.onFrame(frameTimeNanos)
         if (running) { frameListener?.invoke(); invalidate() }
     }
 
@@ -78,6 +81,7 @@ class AuraView @JvmOverloads constructor(
     override fun start() {
         if (running) return
         running = true
+        pacer.reset()
         renderer.onStart()
         invalidate()
     }
@@ -86,6 +90,7 @@ class AuraView @JvmOverloads constructor(
         if (!running) return
         running = false
         cancelFrame()
+        pacer.reset()
         renderer.onStop()
     }
 
@@ -112,7 +117,7 @@ class AuraView @JvmOverloads constructor(
         if (framePending || !isAttachedToWindow) return
         framePending = true
         frameRequests++
-        choreographer.postFrameCallbackDelayed(frameCallback, AuraRenderer.frameDelayMs(renderer.config.fps))
+        choreographer.postFrameCallbackDelayed(frameCallback, pacer.delayMs(renderer.config.fps, SystemClock.uptimeMillis()))
     }
 
     private fun cancelFrame() {

@@ -13,6 +13,8 @@ data class Row(
     val title: String,
     val value: String? = null,
     val marked: Boolean = false,
+    /** Optional multi-line explanation shown under the title (wraps; for read-only information rows). */
+    val detail: String? = null,
     val onClick: (() -> Unit)? = null,
 )
 
@@ -41,15 +43,18 @@ class RowAdapter : RecyclerView.Adapter<RowAdapter.Holder>() {
         private val title: TextView = view.findViewById(R.id.row_title)
         private val value: TextView = view.findViewById(R.id.row_value)
         private val mark: View = view.findViewById(R.id.row_mark)
+        private val detail: TextView = view.findViewById(R.id.row_detail)
 
         fun bind(row: Row) {
             title.text = row.title
             value.text = row.value
             value.visibility = if (row.value.isNullOrEmpty()) View.GONE else View.VISIBLE
             mark.visibility = if (row.marked) View.VISIBLE else View.GONE
+            detail.text = row.detail
+            detail.visibility = if (row.detail.isNullOrEmpty()) View.GONE else View.VISIBLE
             // Info rows stay focusable so they can be read and scrolled to with the D-pad.
             itemView.setOnClickListener(row.onClick?.let { action -> View.OnClickListener { action() } })
-            itemView.contentDescription = if (row.value.isNullOrEmpty()) row.title else "${row.title}, ${row.value}"
+            itemView.contentDescription = listOfNotNull(row.title, row.value, row.detail).filter { it.isNotEmpty() }.joinToString(", ")
         }
     }
 }

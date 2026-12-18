@@ -27,7 +27,7 @@ interface RemoteTarget {
 
 /**
  * Thin dispatcher for the remote colour buttons (v0.8.1), shared by every VOID activity so they all behave the same.
- * Call [dispatch] at the start of Activity.dispatchKeyEvent. Permission-free: works only while a VOID window has focus.
+ * Call [dispatch] at the start of Activity.dispatchKeyEvent. Needs no permission or accessibility service: works only while a VOID window has focus.
  * Decisions live in [ColorKeyShortcuts]; nothing transient is stored (process death / recreation safe).
  */
 object RemoteKeys {

@@ -87,6 +87,8 @@
     <string name="about_version">Version</string>
     <string name="about_permissions">Permissions</string>
     <string name="about_permissions_value">None</string>
+    <string name="about_access">Optional access</string>
+    <string name="about_access_value">Notifications, red button · you decide</string>
     <string name="about_network">Network, analytics, accounts</string>
     <string name="about_network_value">None</string>
     <string name="about_storage">Preferences</string>
@@ -112,7 +114,8 @@
     <string name="aura_source_not_in_build">Not in this build</string>
     <string name="aura_source_access_off">Spotify · access off</string>
     <string name="aura_source_connected">Spotify · connected</string>
-    <string name="aura_source_privacy">VOID ignores all notifications. It reads only Spotify\'s playback info, and only while VOID is on screen.</string>
+    <string name="aura_source_no_spotify">Access on · Spotify not installed</string>
+    <string name="aura_source_privacy">Android will say notification access can read all notifications. VOID ignores them all: it reads only Spotify\'s playback info, only while VOID is on screen, and stores or sends nothing.</string>
     <string name="aura_source_no_settings">This TV has no notification access page.</string>
     <string name="s_aura_fps">Frame rate</string>
     <string name="aura_fps_value">%d fps</string>
@@ -127,6 +130,7 @@
     <!-- v0.8.1 remote colour buttons (work only while a VOID screen is in front). -->
     <string name="s_remote">Remote buttons</string>
     <string name="remote_subtitle">Colour buttons act only while VOID is on screen. Volume, power, voice and media buttons are never changed.</string>
+    <string name="remote_subtitle_music">Colour buttons act while VOID is on screen. Volume, power, voice and media buttons are never reassigned. Optionally, the red button can also work in other apps.</string>
     <string name="remote_value">%1$d of %2$d on</string>
     <string name="remote_red">Red button</string>
     <string name="remote_green">Green button</string>
@@ -141,6 +145,19 @@
     <string name="remote_toast_nothing_playing">Nothing playing</string>
     <string name="remote_toast_no_spotify">Spotify is not installed</string>
     <string name="remote_global">Red button in other apps</string>
-    <string name="remote_global_on">On · turn off in Accessibility settings</string>
-    <string name="remote_global_off">Off · turn on in Accessibility settings</string>
+    <string name="remote_global_on">On · how to turn off</string>
+    <string name="remote_global_off">Off · read before turning on</string>
+    <!-- Global red button compatibility step (music edition), shown before Android's Accessibility settings. -->
+    <string name="global_red_subtitle_off">Optional and off. Read this first: only you can turn it on, in Android\'s Accessibility settings. VOID never turns it on.</string>
+    <string name="global_red_subtitle_on">On. You turned it on in Android\'s Accessibility settings; turn it off there at any time.</string>
+    <string name="global_red_what">What it does</string>
+    <string name="global_red_what_detail">The red button opens VOID from any app, not only while VOID is on screen. It does whatever the Red button row is set to (VOID Home by default).</string>
+    <string name="global_red_access">What Android will ask for</string>
+    <string name="global_red_access_detail">Accessibility access to filter remote buttons. Android\'s warning says such a service can observe your actions and text you type. VOID only checks for the red button; every other button passes straight through. Nothing is stored or sent.</string>
+    <string name="global_red_limit">Known limitation</string>
+    <string name="global_red_limit_detail">On some TVs, holding Volume Up or Down won\'t keep changing the volume while this is on. Single presses still work.</string>
+    <string name="global_red_turn_off">How to turn it off</string>
+    <string name="global_red_turn_off_detail">Android settings › Accessibility › VOID red button › Off. Setting the Red button to Off in VOID only disables the red shortcut.</string>
+    <string name="global_red_open">Open Accessibility settings</string>
+    <string name="global_red_not_now">Not now</string>
 </resources>

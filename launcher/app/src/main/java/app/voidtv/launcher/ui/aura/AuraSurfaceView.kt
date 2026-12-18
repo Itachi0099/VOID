@@ -7,6 +7,7 @@ import android.graphics.Region
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
+import android.os.SystemClock
 import android.view.Choreographer
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -196,7 +197,8 @@ class AuraSurfaceView(
         private val handler = Handler(thread.looper)
         private var choreographer: Choreographer? = null
         private var pending = false
-        private val frame = Choreographer.FrameCallback { pending = false; step() }
+        private val pacer = AuraPacer()
+        private val frame = Choreographer.FrameCallback { t -> pending = false; pacer.onFrame(t); step() }
         private val requested = Runnable { if (!pending) step() }
 
         init {
@@ -216,7 +218,7 @@ class AuraSurfaceView(
             val c = choreographer ?: return
             if (fps > 0 && !pending) {
                 pending = true
-                c.postFrameCallbackDelayed(frame, AuraRenderer.frameDelayMs(fps))
+                c.postFrameCallbackDelayed(frame, pacer.delayMs(fps, SystemClock.uptimeMillis()))
             }
         }
     }
