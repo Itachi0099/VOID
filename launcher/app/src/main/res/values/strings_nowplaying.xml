@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Now Playing UI (v0.8.0). Dot-matrix labels use VOID's A–Z glyph set, so they are not translatable. -->
+<resources>
+    <string name="np_nothing_playing">Nothing playing</string>
+    <string name="np_status_playing" translatable="false">NOW PLAYING</string>
+    <string name="np_status_paused" translatable="false">PAUSED</string>
+    <string name="np_status_stopped" translatable="false">STOPPED</string>
+    <string name="np_mock_label">Synthetic test media</string>
+    <string name="np_cd_previous">Previous track</string>
+    <string name="np_cd_play">Play</string>
+    <string name="np_cd_pause">Pause</string>
+    <string name="np_cd_next">Next track</string>
+    <string name="np_cd_artwork">Album artwork</string>
+    <string name="np_cd_artwork_missing">No album artwork</string>
+</resources>

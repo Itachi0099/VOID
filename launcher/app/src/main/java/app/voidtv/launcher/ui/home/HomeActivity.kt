@@ -1,13 +1,18 @@
 package app.voidtv.launcher.ui.home
 
+import android.animation.ValueAnimator
+import app.voidtv.launcher.BuildConfig
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewStub
+import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -17,16 +22,30 @@ import app.voidtv.launcher.VoidApp
 import app.voidtv.launcher.core.AppCatalog
 import app.voidtv.launcher.core.AppEntry
 import app.voidtv.launcher.core.ArtworkStyle
+import app.voidtv.launcher.core.CinemaPolicy
+import app.voidtv.launcher.core.DockPosition
 import app.voidtv.launcher.core.Favorites
+import app.voidtv.launcher.core.LabelVisibility
 import app.voidtv.launcher.core.VoidSettings
+import app.voidtv.launcher.core.atmosphere.Scene
+import app.voidtv.launcher.core.remote.ColorKeyShortcuts
+import app.voidtv.launcher.core.remote.RemoteAction
 import app.voidtv.launcher.platform.Platform
 import app.voidtv.launcher.ui.art.ArtworkCache
+import app.voidtv.launcher.ui.atmosphere.AtmosphereController
+import app.voidtv.launcher.ui.atmosphere.AtmosphereFactory
+import app.voidtv.launcher.ui.atmosphere.CinemaScene
+import app.voidtv.launcher.ui.atmosphere.HandlerScheduler
+import app.voidtv.launcher.ui.atmosphere.NowPlayingActivity
 import app.voidtv.launcher.ui.design.Motion
+import app.voidtv.launcher.ui.design.VoidColors
 import app.voidtv.launcher.ui.dot.DotMatrixView
 import app.voidtv.launcher.ui.drawer.DrawerController
 import app.voidtv.launcher.ui.icons.LineIconView
 import app.voidtv.launcher.ui.menu.MenuAction
 import app.voidtv.launcher.ui.menu.MenuController
+import app.voidtv.launcher.ui.remote.RemoteKeys
+import app.voidtv.launcher.ui.remote.RemoteTarget
 import app.voidtv.launcher.ui.settings.SettingsActivity
 import app.voidtv.launcher.ui.tile.FocusAnimator
 import app.voidtv.launcher.ui.tile.LabelMode
@@ -34,6 +53,8 @@ import app.voidtv.launcher.ui.tile.TileAdapter
 import app.voidtv.launcher.ui.tile.TileHolder
 import app.voidtv.launcher.ui.tile.TileHost
 import app.voidtv.launcher.ui.tile.TileItem
+import app.voidtv.launcher.ui.tile.TileLook
+import app.voidtv.launcher.ui.tile.TileMetrics
 
 /**
  * VOID home: wordmark, top controls, clock/date, favourites dock, and the drawer + menu layers.
@@ -50,10 +71,16 @@ class HomeActivity : Activity(), TileHost {
     private lateinit var dock: RecyclerView
     private lateinit var dockAdapter: TileAdapter
     private lateinit var btnInput: LineIconView
+    private lateinit var btnNowPlaying: LineIconView
     private lateinit var btnSettings: LineIconView
     private lateinit var clock: ClockController
     private lateinit var drawer: DrawerController
     private lateinit var menu: MenuController
+    private lateinit var wordmarkAccent: View
+    /** Faded in cinema mode; the clock block is not in this list. */
+    private lateinit var chrome: List<View>
+    private val dockLook = TileLook()
+    private lateinit var aura: AuraController
 
     private var settings = VoidSettings()
     override var motion: Motion = Motion.from(settings); private set
@@ -72,6 +99,19 @@ class HomeActivity : Activity(), TileHost {
     /** Package being reordered in the dock, or null. */
     private var moving: String? = null
 
+    /** Atmosphere: Cinema mode (a scene) and, in the music edition, the Now Playing entry's availability. */
+    private lateinit var atmosphere: AtmosphereController
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** A colour-button request from another VOID screen (intent extra), carried out once resumed. Not persisted. */
+    private var pendingRemote: RemoteAction? = null
+    private val remoteTarget = object : RemoteTarget {
+        override val nowPlayingAvailable: Boolean get() = atmosphere.available
+        override fun goHome() = remoteGoHome()
+        override fun enterCinema() = remoteEnterCinema()
+        override fun openNowPlaying() { if (BuildConfig.MUSIC) startActivity(NowPlayingActivity.intent(this@HomeActivity)) }
+    }
+
     private val packageListener: (String?) -> Unit = { pkg ->
         pkg?.let { app.artwork.invalidate(it) }
         appsDirty = true
@@ -89,6 +129,7 @@ class HomeActivity : Activity(), TileHost {
         dock = findViewById(R.id.dock)
         btnInput = findViewById(R.id.btn_input)
         btnSettings = findViewById(R.id.btn_settings)
+        btnNowPlaying = findViewById(R.id.btn_now_playing)
 
         clock = ClockController(
             this,
@@ -98,7 +139,16 @@ class HomeActivity : Activity(), TileHost {
             findViewById(R.id.clock_block),
         )
 
-        dockAdapter = TileAdapter(this, LabelMode.ON_FOCUS)
+        val auraLabel = AuraController.previewLabel(this)
+        root.addView(auraLabel)
+        if (BuildConfig.DEBUG) intent?.getStringExtra(EXTRA_AURA_RENDERER)
+            ?.let { AuraFactory.renderer = AuraFactory.Renderer.parse(it) }
+        aura = AuraController(root, auraLabel)
+
+        wordmarkAccent = findViewById(R.id.wordmark_accent)
+        chrome = listOf<View>(findViewById(R.id.wordmark_block), findViewById(R.id.top_controls), dock)
+
+        dockAdapter = TileAdapter(this, dockLook)
         dock.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         dock.adapter = dockAdapter
         dock.itemAnimator = null
@@ -109,10 +159,16 @@ class HomeActivity : Activity(), TileHost {
         setupTopButton(btnSettings) { startActivity(Intent(this, SettingsActivity::class.java)) }
         setupTopButton(btnInput) { Platform.inputsIntent(this)?.let { Platform.start(this, it) } }
         btnInput.visibility = if (Platform.inputsIntent(this) != null) View.VISIBLE else View.GONE
+        setupTopButton(btnNowPlaying) { if (BuildConfig.MUSIC) startActivity(NowPlayingActivity.intent(this)) }
+        atmosphere = createAtmosphere()
 
         dockFocus = savedInstanceState?.getInt(STATE_DOCK_FOCUS) ?: 0
         app.apps.addListener(packageListener)
         refresh()
+        // A recreated activity (process death, recents) still carries its original launch intent: never restart a preview from it.
+        val fromHistory = intent?.flags?.and(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        if (savedInstanceState == null && !fromHistory) handleAuraPreview(intent) else intent?.removeExtra(EXTRA_AURA_PREVIEW)
+        RemoteKeys.takeRequest(intent)?.let { if (savedInstanceState == null && !fromHistory) pendingRemote = it }
         if (savedInstanceState?.getBoolean(STATE_DRAWER_OPEN) == true) {
             initialFocusPending = false
             openDrawer(savedInstanceState.getInt(STATE_DRAWER_FOCUS))
@@ -139,11 +195,20 @@ class HomeActivity : Activity(), TileHost {
     override fun onResume() {
         super.onResume()
         refresh()
+        aura.onResume()
+        atmosphere.onResume()
         if (!drawer.isOpen && !menu.isOpen && currentFocus == null) focusDock(dockFocus)
+        // After atmosphere.onResume(): Now Playing availability is known (the provider replays synchronously).
+        pendingRemote?.let { action ->
+            pendingRemote = null
+            RemoteKeys.apply(this, ColorKeyShortcuts.resolve(action, BuildConfig.MUSIC, atmosphere.available), remoteTarget)
+        }
     }
 
     override fun onPause() {
         super.onPause()
+        aura.onPause()
+        atmosphere.onPause()
         endMove()
         rememberDockFocus()
     }
@@ -151,6 +216,9 @@ class HomeActivity : Activity(), TileHost {
     override fun onStop() {
         super.onStop()
         clock.stop()
+        atmosphere.onStop()
+        aura.endPreview()
+        aura.trim()
         // Leaving VOID (Home, another app) resets to the dock — except when an app was opened from the drawer.
         if (!launchedFromDrawer) {
             if (menu.isOpen) menu.close()
@@ -165,6 +233,8 @@ class HomeActivity : Activity(), TileHost {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleAuraPreview(intent)
+        RemoteKeys.takeRequest(intent)?.let { pendingRemote = it }
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
             if (menu.isOpen) menu.close()
             endMove()
@@ -172,7 +242,21 @@ class HomeActivity : Activity(), TileHost {
         }
     }
 
+    /** Manual Aura preview with a sample palette (Settings › Aura › Preview, or the benchmark script). Labelled on screen. */
+    private fun handleAuraPreview(i: Intent?) {
+        if (i?.hasExtra(EXTRA_AURA_PREVIEW) != true) return
+        aura.startPreview(i.getStringExtra(EXTRA_AURA_PREVIEW))
+        i.removeExtra(EXTRA_AURA_PREVIEW)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        aura.trim()
+        atmosphere.onTrimMemory()
+    }
+
     override fun onDestroy() {
+        atmosphere.onDestroy()
         app.apps.removeListener(packageListener)
         super.onDestroy()
     }
@@ -196,9 +280,13 @@ class HomeActivity : Activity(), TileHost {
                 settingsApplied = true
                 motion = Motion.from(settings)
                 clock.apply(settings)
-                if (settings.artwork != old.artwork || settings.motion != old.motion) {
-                    dockAdapter.notifyItemRangeChanged(0, dockAdapter.itemCount)
+                applyAppearance(settings)
+                aura.apply(settings, settings.reducedMotion || !ValueAnimator.areAnimatorsEnabled())
+                if (settings.artwork != old.artwork || settings.motion != old.motion || appearanceChanged(old, settings)) {
+                    dockAdapter.restyle()
+                    drawer.restyle()
                 }
+                scheduleCinema()
             }
             appsDirty = true
         }
@@ -218,13 +306,83 @@ class HomeActivity : Activity(), TileHost {
         }
     }
 
-    /** When idle after the first frame: inflate the drawer and decode its artwork in the background. */
+    private fun appearanceChanged(a: VoidSettings, b: VoidSettings) =
+        a.tileStyle != b.tileStyle || a.tileSize != b.tileSize || a.labels != b.labels || a.accent != b.accent
+
+    /** Dock/drawer look, dock position and accent. Values only; adapters rebind when [appearanceChanged]. */
+    private fun applyAppearance(s: VoidSettings) {
+        dockLook.style = s.tileStyle
+        dockLook.scale = s.tileSize.scale
+        dockLook.labels = when (s.labels) {
+            LabelVisibility.FOCUSED -> LabelMode.ON_FOCUS
+            LabelVisibility.ALWAYS -> LabelMode.ALWAYS
+            LabelVisibility.NEVER -> LabelMode.NEVER
+        }
+        dockLook.accent = s.accent
+        drawer.look.style = s.tileStyle
+        drawer.look.accent = s.accent
+        wordmarkAccent.setBackgroundColor(if (s.accent) VoidColors.ACCENT else VoidColors.TEXT)
+        val lp = dock.layoutParams as FrameLayout.LayoutParams
+        val lift = if (s.dockPosition == DockPosition.MIDDLE) resources.getDimensionPixelSize(R.dimen.dock_middle_lift) else 0
+        if (lp.bottomMargin != lift) { lp.bottomMargin = lift; dock.layoutParams = lp }
+    }
+
+    /**
+     * When idle after the first frame: inflate the drawer and decode artwork for its first screen in the
+     * background. Rows further down render on demand when scrolled to (a few ms each, from the disk cache).
+     */
     private fun prewarmDrawer() {
         if (isFinishing) return
         drawer.prepare()
-        val w = resources.getDimensionPixelSize(R.dimen.tile_logo_w)
-        val h = resources.getDimensionPixelSize(R.dimen.tile_logo_h)
-        drawerItems().forEach { (it as? TileItem.App)?.let { a -> app.artwork.load(a.entry, settings.artwork, w, h) {} } }
+        val (w, h) = TileMetrics.artSize(resources, settings.artwork, 1f)
+        val firstScreen = resources.getInteger(R.integer.drawer_columns) * DRAWER_PREWARM_ROWS
+        drawerItems().asSequence().take(firstScreen)
+            .forEach { (it as? TileItem.App)?.let { a -> app.artwork.load(a.entry, settings.artwork, w, h) {} } }
+    }
+
+    // ------------------------------------------------------------------------------ atmosphere (cinema mode, now playing entry)
+
+    private fun createAtmosphere(): AtmosphereController {
+        val a = AtmosphereController(
+            screenOn = AtmosphereController.windowFlag(window), // Home never qualifies: always cleared
+            sceneFactory = { s ->
+                if (s != Scene.CINEMA) null
+                else CinemaScene(
+                    view = root,
+                    chrome = chrome,
+                    delayMs = { CinemaPolicy.delayMs(settings.cinema) },
+                    canEnter = { !drawer.isOpen && !menu.isOpen && moving == null && hasWindowFocus() },
+                    motion = { motion },
+                    handler = handler,
+                )
+            },
+            providerFactory = { if (BuildConfig.MUSIC) AtmosphereFactory.provider(this) else null },
+            accessCheck = { AtmosphereFactory.accessGranted(this) },
+            scheduler = HandlerScheduler(handler),
+            clock = SystemClock::elapsedRealtime,
+            musicEdition = BuildConfig.MUSIC,
+        )
+        a.onAvailabilityChanged = ::showNowPlayingEntry
+        a.enter(Scene.CINEMA, explicitUserEntry = false)
+        return a
+    }
+
+    private fun scheduleCinema() {
+        (atmosphere.activeScene as? CinemaScene)?.reschedule()
+    }
+
+    private fun showNowPlayingEntry(show: Boolean) {
+        val visible = show && BuildConfig.MUSIC
+        if (!visible && btnNowPlaying.hasFocus()) {
+            (if (btnInput.visibility == View.VISIBLE) btnInput else btnSettings).requestFocus()
+        }
+        btnNowPlaying.visibility = if (visible) View.VISIBLE else View.GONE
+    }
+
+    private fun firstTopButton(): View = when {
+        btnNowPlaying.visibility == View.VISIBLE -> btnNowPlaying
+        btnInput.visibility == View.VISIBLE -> btnInput
+        else -> btnSettings
     }
 
     private fun storedFavourites(): List<String> = app.prefs.favourites() ?: Favorites.DEFAULTS
@@ -258,6 +416,13 @@ class HomeActivity : Activity(), TileHost {
     private fun isInDock(v: View?): Boolean = v != null && v.parent === dock
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (atmosphere.dispatchKey(event)) return true
+        // Colour buttons only (when enabled); cinema's wake keys above never include them.
+        if (RemoteKeys.dispatch(this, event, remoteTarget)) return true
+        if (event.keyCode == KeyEvent.KEYCODE_BACK && aura.isPreviewing) {
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) aura.endPreview()
+            return true
+        }
         if (event.keyCode == KeyEvent.KEYCODE_BACK) {
             if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) onBack()
             return true
@@ -277,7 +442,7 @@ class HomeActivity : Activity(), TileHost {
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> if (isInDock(focused)) {
                 rememberDockFocus()
-                (if (btnInput.visibility == View.VISIBLE) btnInput else btnSettings).requestFocus()
+                firstTopButton().requestFocus()
                 return true
             }
             KeyEvent.KEYCODE_DPAD_DOWN -> {
@@ -286,7 +451,7 @@ class HomeActivity : Activity(), TileHost {
                     if (event.repeatCount == 0) openDrawer(0)
                     return true
                 }
-                if (focused === btnInput || focused === btnSettings) {
+                if (focused === btnInput || focused === btnSettings || focused === btnNowPlaying) {
                     focusDock(dockFocus)
                     return true
                 }
@@ -300,6 +465,32 @@ class HomeActivity : Activity(), TileHost {
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    // ------------------------------------------------------------------------------ remote colour buttons (v0.8.1)
+
+    /** RED on Home: close overlays (menu, reorder, drawer, Aura preview, cinema) and return to the dock. */
+    private fun remoteGoHome() {
+        aura.endPreview()
+        (atmosphere.activeScene as? CinemaScene)?.wake()
+        if (menu.isOpen) menu.close()
+        endMove()
+        if (drawer.isOpen) drawer.close { focusDock(dockFocus) }
+        else if (!isInDock(currentFocus)) focusDock(dockFocus)
+    }
+
+    /** BLUE: the existing Cinema scene, entered now (overlays closed first, focus returned to the dock). */
+    private fun remoteEnterCinema() {
+        aura.endPreview()
+        if (menu.isOpen) menu.close()
+        endMove()
+        if (drawer.isOpen) {
+            drawer.closeNow()
+            homeContent.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+            homeContent.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            focusDock(dockFocus)
+        }
+        (atmosphere.activeScene as? CinemaScene)?.enterNow()
     }
 
     private fun onBack() {
@@ -421,5 +612,6 @@ class HomeActivity : Activity(), TileHost {
         const val STATE_DOCK_FOCUS = "dock_focus"
         const val STATE_DRAWER_OPEN = "drawer_open"
         const val STATE_DRAWER_FOCUS = "drawer_focus"
+        const val DRAWER_PREWARM_ROWS = 2
     }
 }

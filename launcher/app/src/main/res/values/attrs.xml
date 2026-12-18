@@ -11,6 +11,7 @@
             <enum name="gear" value="0" />
             <enum name="input" value="1" />
             <enum name="grid" value="2" />
+            <enum name="note" value="3" />
         </attr>
         <attr name="focusDisc" format="boolean" />
     </declare-styleable>

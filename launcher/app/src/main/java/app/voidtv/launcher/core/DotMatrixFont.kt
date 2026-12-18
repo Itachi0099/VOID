@@ -71,6 +71,25 @@ object DotMatrixFont {
         if (text.isEmpty()) 0 else text.sumOf { glyph(it).width } + (text.length - 1)
 
     /**
+     * Unlit cells ("ghost dots", like an LED matrix) of every glyph at least [MIN_GHOST_WIDTH] wide, as (col, row)
+     * pairs. Narrow glyphs (':', '.', ' ') stay empty so the separators read cleanly. Called on text change only.
+     */
+    fun unlit(text: String): IntArray {
+        val out = ArrayList<Int>(text.length * 24)
+        var x = 0
+        for (c in text) {
+            val g = glyph(c)
+            if (g.width >= MIN_GHOST_WIDTH) for (col in 0 until g.width) for (row in 0 until ROWS) {
+                if (!g.isLit(col, row)) { out.add(x + col); out.add(row) }
+            }
+            x += g.width + 1
+        }
+        return out.toIntArray()
+    }
+
+    const val MIN_GHOST_WIDTH = 3
+
+    /**
      * Lit dot centres in column/row units, written as (col, row) pairs into a new array.
      * Called only when the text changes, never per frame.
      */

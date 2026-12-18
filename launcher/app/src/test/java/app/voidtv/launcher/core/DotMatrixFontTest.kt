@@ -29,4 +29,16 @@ class DotMatrixFontTest {
     @Test fun unknownCharactersRenderBlank() {
         assertEquals(0, DotMatrixFont.dots("~").size)
     }
+
+    @Test fun ghostDotsFillUnlitCellsOfDigitsOnly() {
+        // '1' is 5 wide: 35 cells, 10 lit → 25 ghost dots. ':' gets none.
+        assertEquals(25 * 2, DotMatrixFont.unlit("1").size)
+        assertEquals(0, DotMatrixFont.unlit(":").size)
+        val lit = DotMatrixFont.dots("10:45").toList().chunked(2).toSet()
+        val ghost = DotMatrixFont.unlit("10:45").toList().chunked(2).toSet()
+        assertTrue((lit intersect ghost).isEmpty())
+        // Every ghost dot lies inside the text's column range.
+        val cols = DotMatrixFont.columns("10:45")
+        assertTrue(ghost.all { it[0] in 0 until cols && it[1] in 0 until DotMatrixFont.ROWS })
+    }
 }

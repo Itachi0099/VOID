@@ -26,3 +26,10 @@ launcher/captures/
 # --- OS / editor ---
 .DS_Store
 .vscode/
+
+# Agent worktrees and Kotlin compiler cache
+.claude/
+launcher/.kotlin/
+reports/GPT_REVIEW.md
+
+reports/claude-latest-response.md

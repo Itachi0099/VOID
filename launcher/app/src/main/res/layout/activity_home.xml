@@ -21,6 +21,7 @@
 
         <!-- A. Wordmark -->
         <LinearLayout
+            android:id="@+id/wordmark_block"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|start"
@@ -38,6 +39,7 @@
                 app:dotText="VOID" />
 
             <View
+                android:id="@+id/wordmark_accent"
                 android:layout_width="@dimen/wordmark_accent"
                 android:layout_height="@dimen/wordmark_accent"
                 android:layout_marginStart="7dp"
@@ -47,11 +49,25 @@
 
         <!-- B. Top controls -->
         <LinearLayout
+            android:id="@+id/top_controls"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
             android:clipChildren="false"
             android:orientation="horizontal">
+
+            <!-- Music edition only: shown while a genuine Spotify session is playing or paused (v0.8.0). -->
+            <app.voidtv.launcher.ui.icons.LineIconView
+                android:id="@+id/btn_now_playing"
+                android:layout_width="@dimen/top_button"
+                android:layout_height="@dimen/top_button"
+                android:layout_marginEnd="@dimen/top_button_gap"
+                android:clickable="true"
+                android:contentDescription="@string/now_playing"
+                android:defaultFocusHighlightEnabled="false"
+                android:focusable="true"
+                android:visibility="gone"
+                app:iconKind="note" />
 
             <app.voidtv.launcher.ui.icons.LineIconView
                 android:id="@+id/btn_input"

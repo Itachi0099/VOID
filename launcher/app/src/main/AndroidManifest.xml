@@ -27,8 +27,8 @@
 
         <!--
           Standalone build: a normal TV app opened from the existing launcher.
-          Deliberately NO android.intent.category.HOME filter — HOME registration is a separate,
-          owner-approved step (see docs/launcher-feasibility.md).
+          Deliberately NO android.intent.category.HOME filter. HOME integration was investigated and closed
+          (docs/ARCHITECTURE.md, ADR-012/013/014); the experiment is kept in Git tag experimental/home-integration-v0.5.0.
         -->
         <activity
             android:name=".ui.home.HomeActivity"
@@ -40,23 +40,6 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!--
-          HOME-capable entry point. DISABLED by default: VOID is never offered as Home until the owner turns
-          "Offer VOID as Home" on in VOID settings, and even then the system chooser decides. Disabling it again
-          (or uninstalling VOID) returns Home to Google TV.
-        -->
-        <activity-alias
-            android:name=".HomeAlias"
-            android:enabled="false"
-            android:exported="true"
-            android:targetActivity=".ui.home.HomeActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.HOME" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity-alias>
 
         <!-- VOID's own preferences. Not exported: reachable only from VOID. -->
         <activity

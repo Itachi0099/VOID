@@ -12,6 +12,10 @@ import android.os.Handler
 import android.os.Looper
 import android.util.LruCache
 import app.voidtv.launcher.core.AppEntry
+import app.voidtv.launcher.core.ArtKey
+import app.voidtv.launcher.core.ArtOverrides
+import app.voidtv.launcher.core.ArtSource
+import app.voidtv.launcher.core.OpticalSize
 import app.voidtv.launcher.core.ArtworkStyle
 import app.voidtv.launcher.core.MonoMask
 import java.nio.ByteBuffer
@@ -50,8 +54,23 @@ class ArtworkCache(context: Context, lowRam: Boolean) {
     }
     private val inFlight = HashMap<String, MutableList<(Art) -> Unit>>()
 
+    /**
+     * Rendered art persisted across process deaths (the TV reclaims VOID's process during playback, measured),
+     * so a cold start decodes small files instead of re-rendering every banner/mask. Keyed by the package's
+     * lastUpdateTime, so updates invalidate automatically; removed packages are deleted via [invalidate].
+     */
+    private val cacheRoot = context.applicationContext.cacheDir
+    private val disk = ArtDiskCache(java.io.File(cacheRoot, ArtKey.dirName))
+
+    init {
+        // Rendering changed between versions: drop caches written by any other RENDER_VERSION (incl. v0.5.1 "art-v1").
+        executor.execute {
+            ArtKey.staleDirs(cacheRoot.list()?.toList().orEmpty()).forEach { java.io.File(cacheRoot, it).deleteRecursively() }
+        }
+    }
+
     fun key(entry: AppEntry, style: ArtworkStyle, w: Int, h: Int) =
-        "${entry.packageName}/${entry.activityName}|$style|${w}x$h"
+        ArtKey.of(entry.packageName, entry.activityName, style, w, h)
 
     fun peek(key: String): Art? = cache.get(key)
 
@@ -62,7 +81,7 @@ class ArtworkCache(context: Context, lowRam: Boolean) {
         inFlight[key]?.let { it.add(onReady); return }
         inFlight[key] = mutableListOf(onReady)
         executor.execute {
-            val art = try { render(entry, style, w, h) } catch (t: Throwable) { Art.None }
+            val art = try { loadOrRender(key, entry, style, w, h) } catch (t: Throwable) { Art.None }
             main.post {
                 cache.put(key, art)
                 inFlight.remove(key)?.forEach { it(art) }
@@ -73,6 +92,7 @@ class ArtworkCache(context: Context, lowRam: Boolean) {
     /** Drop cached art for a package (it was updated or removed). */
     fun invalidate(packageName: String) {
         cache.snapshot().keys.filter { it.startsWith("$packageName/") }.forEach { cache.remove(it) }
+        executor.execute { disk.deletePackage(packageName) }
     }
 
     fun onTrimMemory(level: Int) {
@@ -88,7 +108,21 @@ class ArtworkCache(context: Context, lowRam: Boolean) {
 
     // ---------------------------------------------------------------- rendering (worker thread)
 
-    private fun render(entry: AppEntry, style: ArtworkStyle, w: Int, h: Int): Art {
+    private fun loadOrRender(key: String, entry: AppEntry, style: ArtworkStyle, w: Int, h: Int): Art {
+        val stamp = try { pm.getPackageInfo(entry.packageName, 0).lastUpdateTime } catch (e: PackageManager.NameNotFoundException) { return Art.None }
+        val t0 = android.os.SystemClock.elapsedRealtimeNanos()
+        disk.read(entry.packageName, key, stamp)?.let {
+            if (app.voidtv.launcher.BuildConfig.DEBUG) android.util.Log.d("VOID.Art", "disk ${entry.packageName} ${(android.os.SystemClock.elapsedRealtimeNanos() - t0) / 1000} us")
+            return it
+        }
+        val art = render(entry, style, w, h)
+        if (app.voidtv.launcher.BuildConfig.DEBUG) android.util.Log.d("VOID.Art", "render ${entry.packageName} ${(android.os.SystemClock.elapsedRealtimeNanos() - t0) / 1000} us")
+        disk.write(entry.packageName, key, stamp, art)
+        return art
+    }
+
+    private fun render(entry: AppEntry, requested: ArtworkStyle, w: Int, h: Int): Art {
+        val style = ArtKey.renderStyle(requested)
         val info = pm.getActivityInfo(ComponentName(entry.packageName, entry.activityName), 0)
         if (style == ArtworkStyle.ORIGINAL) {
             info.loadBanner(pm)?.let { return renderDrawable(it, style, w, h, fillOriginal = true) }
@@ -96,37 +130,46 @@ class ArtworkCache(context: Context, lowRam: Boolean) {
             return renderDrawable(info.loadIcon(pm), style, side, side, fillOriginal = false)
         }
         // Monochrome: prefer the app's standalone symbol (themed icon → adaptive foreground → legacy icon);
-        // fall back to the banner wordmark, then to a monogram (Art.None).
-        val icon = info.loadIcon(pm)
-        val symbol: Drawable = if (icon is AdaptiveIconDrawable) {
-            (if (Build.VERSION.SDK_INT >= 33) icon.monochrome else null) ?: icon.foreground ?: icon
-        } else icon
-        val src = (h * 2).coerceAtMost(256)
-        (renderDrawable(symbol, style, src, src, fillOriginal = false) as? Art.Mask)?.let { return fit(it.bitmap, w, h) }
-        info.loadBanner(pm)?.let { b ->
-            (renderDrawable(b, style, w * 2, h * 2, fillOriginal = false) as? Art.Mask)?.let { return fit(it.bitmap, w, h) }
+        // fall back to the banner wordmark, then to a monogram (Art.None). Per-package overrides may change the order.
+        val o = ArtOverrides.of(entry.packageName)
+        fun symbol(): Art? {
+            if (o.source == ArtSource.BANNER) return null
+            val icon = info.loadIcon(pm)
+            val d: Drawable = if (icon is AdaptiveIconDrawable) {
+                (if (Build.VERSION.SDK_INT >= 33) icon.monochrome else null) ?: icon.foreground ?: icon
+            } else icon
+            val src = (h * 2).coerceAtMost(256)
+            return (renderDrawable(d, style, src, src, fillOriginal = false, facets = o.facets) as? Art.Mask)?.let { fit(it.bitmap, w, h, o.scale) }
         }
-        return Art.None
+        fun banner(): Art? {
+            if (o.source == ArtSource.ICON) return null
+            val b = info.loadBanner(pm) ?: return null
+            return (renderDrawable(b, style, w * 2, h * 2, fillOriginal = false, facets = o.facets) as? Art.Mask)?.let { fit(it.bitmap, w, h, o.scale) }
+        }
+        return (if (o.source == ArtSource.BANNER) banner() ?: symbol() else symbol() ?: banner()) ?: Art.None
     }
 
     /**
      * Crops a mask to its visible bounds and scales it to a consistent *optical* size: equal visual area for every
      * logo (square symbols and wide wordmarks alike), aspect ratio preserved, clamped to the box.
      */
-    private fun fit(mask: Bitmap, w: Int, h: Int): Art {
+    private fun fit(mask: Bitmap, w: Int, h: Int, extra: Float = 1f): Art {
         val mw = mask.width; val mh = mask.height
         val buf = ByteArray(mask.rowBytes * mh)
         mask.copyPixelsToBuffer(ByteBuffer.wrap(buf))
         var l = mw; var t = mh; var r = -1; var btm = -1
+        var ink = 0L
         for (y in 0 until mh) for (x in 0 until mw) {
-            if ((buf[y * mask.rowBytes + x].toInt() and 0xFF) > 24) {
+            val v = buf[y * mask.rowBytes + x].toInt() and 0xFF
+            ink += v
+            if (v > 24) {
                 if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > btm) btm = y
             }
         }
         if (r < 0) { mask.recycle(); return Art.None }
         val bw = (r - l + 1).toFloat(); val bh = (btm - t + 1).toFloat()
-        var k = OPTICAL * h / kotlin.math.sqrt(bw * bh)
-        k = minOf(k, w * 0.92f / bw, h * MAX_HEIGHT / bh)
+        val coverage = ink / (255f * bw * bh)
+        val k = OpticalSize.scale(bw, bh, coverage, w, h, extra)
         val dw = bw * k; val dh = bh * k
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8)
         val left = (w - dw) / 2f; val top = (h - dh) / 2f
@@ -135,7 +178,7 @@ class ArtworkCache(context: Context, lowRam: Boolean) {
         return Art.Mask(out)
     }
 
-    private fun renderDrawable(d: Drawable, style: ArtworkStyle, w: Int, h: Int, fillOriginal: Boolean): Art {
+    private fun renderDrawable(d: Drawable, style: ArtworkStyle, w: Int, h: Int, fillOriginal: Boolean, facets: Boolean = false): Art {
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val iw = d.intrinsicWidth.takeIf { it > 0 } ?: w
@@ -152,7 +195,7 @@ class ArtworkCache(context: Context, lowRam: Boolean) {
         val px = IntArray(w * h)
         bmp.getPixels(px, 0, w, 0, 0, w, h)
         bmp.recycle()
-        val mask = MonoMask.compute(px, w, h) ?: return Art.None
+        val mask = MonoMask.compute(px, w, h, facets) ?: return Art.None
         val alpha = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8)
         val stride = alpha.rowBytes
         val bytes = if (stride == w) mask else ByteArray(stride * h).also { padded ->
@@ -163,9 +206,6 @@ class ArtworkCache(context: Context, lowRam: Boolean) {
     }
 
     private companion object {
-        /** Logo visual size: sqrt(area) as a fraction of box height. */
-        const val OPTICAL = 0.50f
-        const val MAX_HEIGHT = 0.62f
         val FIT_PAINT = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     }
 }

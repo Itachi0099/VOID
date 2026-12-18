@@ -1,20 +1,15 @@
 # Roadmap
 
-The [changelog](CHANGELOG.md) tracks completed milestones. The next decision is which commit to ship. The existing local v0.8.0 tag predates two changes tested on the TV.
+## Navigation
 
-## Before release
+Repeat the Home D-pad sweeps at matched load with Spotify playing and paused. Compare frame times, input latency and missed frames across builds before attributing the observed jank to the launcher.
 
-- [ ] Repeat the 60-second paused and playing windows on Music r3. Record frames, process CPU and PSS with the same TV settings as r2.
-- [ ] Verify loss and restoration of notification access on physical hardware. Check that leaving Now Playing always restores normal sleep behaviour.
-- [ ] Confirm the source revision and release identifier. Preserve the existing tag.
-- [ ] Run both editions’ unit, emulator and lint checks on the selected revision. Verify signing, package contents and final file sizes before publishing downloads.
+## Playback
 
-## Rendering work to evaluate
-
-- Coordinate the progress timer with Aura so that independent invalidations do not raise the combined frame rate.
-- Measure longer playback with hidden controls before deciding whether to slow the lighting. Keep reduced motion static.
-- Keep Canvas as the default unless a controlled TV comparison supports changing it.
+Check whether frame pacing can bring the measured 14.2 fps closer to the 15 fps setting without increasing CPU use. Preserve the static paused image and zero background rendering.
 
 ## Scope
 
-VOID stays a standalone launcher. System Home replacement, remote remapping, automatic startup and external LED control are outside this milestone.
+The four colour shortcuts work inside VOID. System-wide shortcuts, automatic startup and standby integration are outside v0.8.1. Google TV remains the system Home.
+
+[Completed milestones](CHANGELOG.md) · [Performance data](docs/PERFORMANCE.md)

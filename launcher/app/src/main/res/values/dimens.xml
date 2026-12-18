@@ -31,4 +31,6 @@
     <dimen name="tile_label_gap">12dp</dimen>
     <dimen name="tile_glyph">40dp</dimen>
     <dimen name="tile_mark">5dp</dimen>
+    <!-- Dock "Middle": raises the dock so it sits centred in the space under the clock block. -->
+    <dimen name="dock_middle_lift">72dp</dimen>
 </resources>

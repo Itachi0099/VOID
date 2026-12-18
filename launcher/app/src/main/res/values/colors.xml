@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- VOID design tokens. Keep in sync with ui/design/Tokens.kt and DESIGN_SYSTEM.md. -->
+<!-- VOID design tokens. Keep in sync with ui/design/Tokens.kt and docs/ARCHITECTURE.md (Design system). -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <color name="void_bg">#080808</color>
     <color name="void_surface">#111111</color>
@@ -9,4 +9,9 @@
     <color name="void_text_secondary">#969696</color>
     <color name="void_on_focused">#080808</color>
     <color name="void_accent">#FF3B30</color>
+    <!-- v0.6.0 translucent tokens (#AARRGGBB) -->
+    <color name="void_tile_outline">#14FFFFFF</color>
+    <color name="void_tile_soft">#0AFFFFFF</color>
+    <color name="void_dot_ghost">#14FFFFFF</color>
+    <color name="void_symbol_rest">#C7FFFFFF</color>
 </resources>

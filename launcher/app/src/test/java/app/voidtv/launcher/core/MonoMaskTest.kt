@@ -64,4 +64,19 @@ class MonoMaskTest {
         val solid = image(0xFFFFFFFF.toInt(), 0xFF000000.toInt()) { x, y -> x in 1 until w - 1 && y in 1 until h - 1 }
         assertNull(MonoMask.compute(solid, w, h))
     }
+
+    @Test fun facetsSeparateMulticolourShapesOnlyWhenAskedAndKeepTheOutline() {
+        val n = 96
+        val px = IntArray(n * n)
+        val colours = intArrayOf(0xFF34A853.toInt(), 0xFF4285F4.toInt(), 0xFFFBBC04.toInt(), 0xFFEA4335.toInt())
+        for (y in 16 until 80) for (x in 16 until 80) px[y * n + x] = colours[(if (x < 48) 0 else 1) + (if (y < 48) 0 else 2)]
+        val plain = MonoMask.compute(px, n, n)!!
+        val cut = MonoMask.compute(px, n, n, facets = true)!!
+        fun at(m: ByteArray, x: Int, y: Int) = m[y * n + x].toInt() and 0xFF
+        assertEquals(255, at(plain, 48, 30))      // merged into one solid square
+        assertEquals(0, at(cut, 47, 30))          // gap between facets
+        assertEquals(255, at(cut, 30, 30))        // facet interior kept
+        assertEquals(255, at(cut, 16, 30))        // outline kept
+        assertEquals(0, at(cut, 10, 10))          // background stays empty
+    }
 }

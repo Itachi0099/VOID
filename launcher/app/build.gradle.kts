@@ -14,8 +14,8 @@ android {
         applicationId = "app.voidtv.launcher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 11
+        versionName = "0.8.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -24,6 +24,23 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    // Two editions with the SAME applicationId (preferences carry over; the owner installs one or the other).
+    // standard: zero permissions, no services. music: additionally declares VoidNotificationListener
+    // (src/music/AndroidManifest.xml) so the owner can opt in to Spotify playback info. Still zero uses-permission.
+    flavorDimensions += "edition"
+    productFlavors {
+        create("standard") {
+            dimension = "edition"
+            isDefault = true
+            buildConfigField("boolean", "MUSIC", "false")
+        }
+        create("music") {
+            dimension = "edition"
+            versionNameSuffix = "-music"
+            buildConfigField("boolean", "MUSIC", "true")
         }
     }
 

@@ -18,7 +18,7 @@ class LineIconView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
 ) : View(context, attrs) {
 
-    enum class Kind { GEAR, INPUT, GRID }
+    enum class Kind { GEAR, INPUT, GRID, NOTE }
 
     var kind: Kind = Kind.GEAR
         set(value) { field = value; rebuildPath(); invalidate() }
@@ -94,6 +94,13 @@ class LineIconView @JvmOverloads constructor(
                 path.moveTo(x(0.52f), y(0.40f)); path.lineTo(x(0.62f), y(0.50f)); path.lineTo(x(0.52f), y(0.60f))
             }
             Kind.GRID -> Unit // drawn as dots in onDraw
+            Kind.NOTE -> {
+                // A beamed pair of notes (Now Playing): two heads, two stems, one beam.
+                path.addCircle(x(0.33f), y(0.70f), s * 0.075f, Path.Direction.CW)
+                path.addCircle(x(0.67f), y(0.64f), s * 0.075f, Path.Direction.CW)
+                path.moveTo(x(0.405f), y(0.70f)); path.lineTo(x(0.405f), y(0.30f))
+                path.lineTo(x(0.745f), y(0.24f)); path.lineTo(x(0.745f), y(0.64f))
+            }
         }
     }
 

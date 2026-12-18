@@ -10,6 +10,7 @@ import app.voidtv.launcher.ui.tile.LabelMode
 import app.voidtv.launcher.ui.tile.TileAdapter
 import app.voidtv.launcher.ui.tile.TileHost
 import app.voidtv.launcher.ui.tile.TileItem
+import app.voidtv.launcher.ui.tile.TileLook
 
 /**
  * The full application grid, layered over the home screen inside the same activity: opening it costs
@@ -19,6 +20,8 @@ class DrawerController(
     private val stub: ViewStub,
     private val host: TileHost,
     private val homeContent: ViewGroup,
+    /** Drawer tiles follow the tile style and accent; labels are always shown and size stays regular. */
+    val look: TileLook = TileLook(labels = LabelMode.ALWAYS),
 ) {
     private var root: View? = null
     private var grid: RecyclerView? = null
@@ -37,7 +40,7 @@ class DrawerController(
         g.layoutManager = GridLayoutManager(v.context, columns)
         g.itemAnimator = null // no implicit change animations; focus motion is ours
         g.setHasFixedSize(true)
-        val a = TileAdapter(host, LabelMode.ALWAYS)
+        val a = TileAdapter(host, look)
         g.adapter = a
         grid = g
         adapter = a
@@ -54,6 +57,8 @@ class DrawerController(
         v.visibility = View.GONE
         lastFocused = 0
     }
+
+    fun restyle() { adapter?.restyle() }
 
     fun submit(items: List<TileItem>) {
         adapter?.submit(items)

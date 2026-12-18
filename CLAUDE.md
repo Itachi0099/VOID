@@ -5,7 +5,7 @@ Context for AI sessions working on this repo. Read this, then `PROGRESS.md`, the
 ## What this is
 
 Custom lightweight Android TV launcher (VOID) for one TCL 43S5K — debloat deferred indefinitely —
-(Android TV OS 14, reportedly 1 GB RAM). Owner reviews phase handoffs with GPT (`HANDOFF.md`).
+(Android TV OS 14, reportedly 1 GB RAM). Owner reviews phase handoffs with GPT (`reports/GPT_REVIEW.md`).
 
 ## Hard rules (owner's non-negotiables)
 
@@ -23,8 +23,11 @@ Custom lightweight Android TV launcher (VOID) for one TCL 43S5K — debloat defe
 
 - `scripts/connect.sh` — pair/connect over Wi-Fi ADB. Target stored in `.device` (git-ignored).
 - `scripts/audit.sh` — read-only dump into `reports/raw/<timestamp>/`.
-- Every TV modification: record command + rollback in `RECOVERY.md` before running it.
+- Every TV modification: record command + rollback in `docs/RECOVERY.md` before running it.
 - Commit verified source/doc changes locally; do not push without approval.
+- GPT review reports: write one reusable, git-ignored `reports/GPT_REVIEW.md` (overwrite per review).
+- Do not create new permanent Markdown files for features, sprints or reviews; update the maintained docs
+  (`README.md`, `CLAUDE.md`, `CHANGELOG.md`, `PROGRESS.md`, `ROADMAP.md`, `docs/ARCHITECTURE.md`, `docs/RECOVERY.md`, `docs/PERFORMANCE.md`).
 
 ## Environment (verified 2026-12-17)
 
@@ -35,11 +38,13 @@ No Android Studio. **Always `. scripts/env.sh` first** (sets JAVA_HOME/ANDROID_H
 ## VOID launcher
 
 - Project: `launcher/` (wrapper Gradle 8.10.2, AGP 8.7.3, Kotlin 2.0.21). App ID `app.voidtv.launcher`.
-- Verify: `cd launcher && ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease`;
-  emulator tests: start AVD `void_tv_720p`, then `ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest`.
+- Two editions (same app ID): `standard` (default; zero permissions, no services) and optional `music` (declares only the
+  notification-listener service for Spotify; owner must grant access on the TV; never grant it yourself on the TV).
+- Verify: `cd launcher && ./gradlew testStandardDebugUnitTest testMusicDebugUnitTest lintStandardDebug lintMusicDebug assembleStandardRelease assembleMusicRelease`;
+  emulator tests: start AVD `void_tv_720p`, then `ANDROID_SERIAL=emulator-5554 ./gradlew connectedStandardDebugAndroidTest`; music: `installMusicDebug`, then (emulator only) `adb -s emulator-5554 shell cmd notification allow_listener app.voidtv.launcher/app.voidtv.launcher.platform.media.VoidNotificationListener`, then `connectedMusicDebugAndroidTest`.
 - Gradle network can time out in the sandbox. Run gradlew outside the sandbox if dependency resolution hangs.
 - When the emulator and the TV are both connected, always pass `-s` / `ANDROID_SERIAL`. Installs/updates on the TV need owner
   approval each time and **must use `adb install --user 0`** (the default installs for user 10 too).
-- Release signing: `scripts/sign-release.sh` (owner types the key password; never store it). Key: `~/.android/void/`.
-- Design tokens are in three places, which must stay in sync: `res/values/colors.xml`, `ui/design/Tokens.kt`, `DESIGN_SYSTEM.md`.
+- Release signing: `scripts/sign-release.sh` (standard) or `scripts/sign-release.sh music` (owner types the key password; never store it). Key: `~/.android/void/`.
+- Design tokens are in three places, which must stay in sync: `res/values/colors.xml`, `ui/design/Tokens.kt`, `docs/ARCHITECTURE.md` (Design system section).
 - Keep: zero permissions, no HOME filter (until approved), no network, no polling, RecyclerView as the only dependency.

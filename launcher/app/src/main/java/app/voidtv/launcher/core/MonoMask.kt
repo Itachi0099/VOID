@@ -18,7 +18,7 @@ object MonoMask {
     private const val RAMP_END = 96
 
     /** @return alpha mask (w*h bytes, 0..255 as unsigned) or null when unusable. */
-    fun compute(argb: IntArray, w: Int, h: Int): ByteArray? {
+    fun compute(argb: IntArray, w: Int, h: Int, facets: Boolean = false): ByteArray? {
         require(argb.size == w * h && w > 1 && h > 1)
         val border = borderPixels(argb, w, h)
         val transparentBorder = border.count { (it ushr 24) < 32 } > border.size / 2
@@ -29,7 +29,7 @@ object MonoMask {
                 val a = argb[i] ushr 24
                 out[i] = a.toByte(); sum += a
             }
-            sum = knockOutPlate(argb, out) ?: sum
+            sum = knockOutPlate(argb, out) ?: if (facets) cutFacets(argb, out, w, h) else sum
         } else {
             val br = median(border) { (it shr 16) and 0xFF }
             val bg = median(border) { (it shr 8) and 0xFF }
@@ -79,6 +79,42 @@ object MonoMask {
         for (i in 0..255) { seen += hist[i]; if (seen > half) return i }
         return 255
     }
+
+    /**
+     * Multicolour symbols built from flat facets (e.g. a four-colour triangle) merge into one solid shape as an
+     * alpha mask. Separate the facets with thin gaps where neighbouring opaque colours differ strongly, the way
+     * official monochrome icons do. The outline is untouched; only interior boundaries are cut. Per-package
+     * opt-in ([ArtOverride.facets]), not applied generally.
+     */
+    internal fun cutFacets(argb: IntArray, out: ByteArray, w: Int, h: Int): Long {
+        // Compare pixels a few apart: upscaled artwork blurs facet boundaries over 2–3 px.
+        val step = maxOf(2, w / 56)
+        val gap = maxOf(2, w / 64)
+        val edge = BooleanArray(argb.size)
+        fun opaque(p: Int) = (p ushr 24) >= 200
+        fun differs(p: Int, q: Int) = maxOf(
+            kotlin.math.abs(((p shr 16) and 0xFF) - ((q shr 16) and 0xFF)),
+            kotlin.math.abs(((p shr 8) and 0xFF) - ((q shr 8) and 0xFF)),
+            kotlin.math.abs((p and 0xFF) - (q and 0xFF)),
+        ) >= FACET_CONTRAST
+        for (y in 0 until h) for (x in 0 until w) {
+            val i = y * w + x
+            val p = argb[i]
+            if (!opaque(p)) continue
+            if (x + step < w && opaque(argb[i + step]) && differs(p, argb[i + step])) edge[i] = true
+            if (y + step < h && opaque(argb[i + step * w]) && differs(p, argb[i + step * w])) edge[i] = true
+        }
+        for (y in 0 until h) for (x in 0 until w) {
+            if (!edge[y * w + x]) continue
+            for (yy in maxOf(0, y - gap / 2)..minOf(h - 1, y + gap / 2 + step / 2))
+                for (xx in maxOf(0, x - gap / 2)..minOf(w - 1, x + gap / 2 + step / 2)) out[yy * w + xx] = 0
+        }
+        var sum = 0L
+        for (b in out) sum += b.toInt() and 0xFF
+        return sum
+    }
+
+    private const val FACET_CONTRAST = 56
 
     /**
      * A symbol drawn as one dominant colour "plate" with a contrasting interior (e.g. a play triangle) would

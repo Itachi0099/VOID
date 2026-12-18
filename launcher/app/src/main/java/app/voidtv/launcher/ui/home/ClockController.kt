@@ -11,6 +11,7 @@ import android.widget.TextView
 import app.voidtv.launcher.R
 import app.voidtv.launcher.core.ClockText
 import app.voidtv.launcher.core.VoidSettings
+import app.voidtv.launcher.ui.design.VoidColors
 import app.voidtv.launcher.ui.dot.DotMatrixView
 import java.util.Calendar
 import java.util.Locale
@@ -39,6 +40,7 @@ class ClockController(
 
     fun apply(s: VoidSettings) {
         settings = s
+        clock.ghostColor = if (s.ghostDots) VoidColors.DOT_GHOST else 0
         clock.visibility = if (s.showClock) View.VISIBLE else View.GONE
         date.visibility = if (s.showDate) View.VISIBLE else View.GONE
         block.visibility = if (s.showClock || s.showDate) View.VISIBLE else View.GONE

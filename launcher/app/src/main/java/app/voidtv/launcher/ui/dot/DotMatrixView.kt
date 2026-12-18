@@ -21,7 +21,12 @@ class DotMatrixView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
     }
+    private val ghostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+    }
     private var points = FloatArray(0)
+    private var ghostPoints = FloatArray(0)
     private var columns = 0
 
     var text: String = ""
@@ -40,11 +45,24 @@ class DotMatrixView @JvmOverloads constructor(
 
     /** Dot diameter, px. */
     var dotSize: Float = 9f
-        set(value) { field = value; paint.strokeWidth = value; requestLayout(); invalidate() }
+        set(value) { field = value; paint.strokeWidth = value; ghostPaint.strokeWidth = value; requestLayout(); invalidate() }
 
     var dotColor: Int
         get() = paint.color
         set(value) { paint.color = value; invalidate() }
+
+    /**
+     * Colour of the unlit cells of each glyph (LED-matrix "ghost" dots), or 0 for none. The ghost positions are
+     * computed with the text, so drawing them costs one extra drawPoints call and nothing per frame.
+     */
+    var ghostColor: Int = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            ghostPaint.color = value
+            rebuild()
+            invalidate()
+        }
 
     init {
         val a = context.obtainStyledAttributes(attrs, R.styleable.DotMatrixView)
@@ -57,21 +75,27 @@ class DotMatrixView @JvmOverloads constructor(
             a.recycle()
         }
         paint.strokeWidth = dotSize
+        ghostPaint.strokeWidth = dotSize
         // Purely decorative glyphs; callers set a spoken contentDescription where it carries meaning.
         if (contentDescription == null) importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     private fun rebuild() {
-        val dots = DotMatrixFont.dots(text)
         columns = DotMatrixFont.columns(text)
-        if (points.size != dots.size) points = FloatArray(dots.size)
+        points = place(DotMatrixFont.dots(text), points)
+        ghostPoints = if (ghostColor == 0) EMPTY else place(DotMatrixFont.unlit(text), ghostPoints)
+    }
+
+    private fun place(cells: IntArray, reuse: FloatArray): FloatArray {
+        val out = if (reuse.size == cells.size) reuse else FloatArray(cells.size)
         val r = dotSize / 2f
         var i = 0
-        while (i < dots.size) {
-            points[i] = paddingLeft + r + dots[i] * pitch
-            points[i + 1] = paddingTop + r + dots[i + 1] * pitch
+        while (i < cells.size) {
+            out[i] = paddingLeft + r + cells[i] * pitch
+            out[i + 1] = paddingTop + r + cells[i + 1] * pitch
             i += 2
         }
+        return out
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -86,6 +110,9 @@ class DotMatrixView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = rebuild()
 
     override fun onDraw(canvas: Canvas) {
+        if (ghostPoints.isNotEmpty()) canvas.drawPoints(ghostPoints, ghostPaint)
         if (points.isNotEmpty()) canvas.drawPoints(points, paint)
     }
+
+    private companion object { val EMPTY = FloatArray(0) }
 }
